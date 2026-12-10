@@ -17,14 +17,17 @@ android {
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    // Release signing uses app/beta.keystore when it exists (CI creates it; see the workflow).
+    // Override with UDY_KS_PASS / UDY_KS_ALIAS when you supply your own keystore.
+    val betaKeystore = file("beta.keystore")
     signingConfigs {
-        // Beta builds are signed with the debug key so they install directly.
-        // Replace with a real keystore before any public release.
-        create("beta") {
-            storeFile = signingConfigs.getByName("debug").storeFile
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        if (betaKeystore.exists()) {
+            create("beta") {
+                storeFile = betaKeystore
+                storePassword = System.getenv("UDY_KS_PASS") ?: "android"
+                keyAlias = System.getenv("UDY_KS_ALIAS") ?: "beta"
+                keyPassword = System.getenv("UDY_KS_PASS") ?: "android"
+            }
         }
     }
 
@@ -33,7 +36,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("beta")
+            if (betaKeystore.exists()) signingConfig = signingConfigs.getByName("beta")
         }
     }
 

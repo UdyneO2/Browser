@@ -44,6 +44,19 @@ jobs:
       - name: Build Rust core and Kotlin bindings
         run: bash scripts/build-core.sh
 
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > app/beta.keystore
+            echo "Using the keystore from the KEYSTORE_BASE64 secret (set UDY_KS_PASS / UDY_KS_ALIAS if they differ from the defaults)"
+          else
+            keytool -genkeypair -keystore app/beta.keystore -storepass android -keypass android \
+              -alias beta -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Udyneos Beta"
+            echo "Generated a throwaway key. Each CI run gets a new one, so builds cannot update each other."
+          fi
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
