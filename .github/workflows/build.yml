@@ -42,7 +42,7 @@ jobs:
         run: cargo install cargo-ndk --locked
 
       - name: Build Rust core and Kotlin bindings
-        run: ./scripts/build-core.sh
+        run: bash scripts/build-core.sh
 
       - uses: gradle/actions/setup-gradle@v4
         with:
