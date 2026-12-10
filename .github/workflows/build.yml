@@ -49,7 +49,12 @@ jobs:
           gradle-version: "8.14.3"
 
       - name: Build release APK
-        run: gradle --no-daemon assembleRelease
+        run: |
+          for i in 1 2 3; do
+            gradle --no-daemon assembleRelease && exit 0
+            echo "Attempt $i failed, retrying in 30s"; sleep 30
+          done
+          exit 1
 
       - name: Name the APK
         run: |
