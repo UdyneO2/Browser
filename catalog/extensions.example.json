@@ -1,0 +1,31 @@
+{
+  "extensions": [
+    {
+      "id": "example-content-script",
+      "name": "Example reader mode",
+      "version": "1.0",
+      "description": "Content script only. Needs no background worker.",
+      "url": "https://example.com/reader-mode.zip",
+      "sha256": "",
+      "manifest_version": 3,
+      "background": false,
+      "content_scripts": true,
+      "popup": false,
+      "apis": ["storage"],
+      "permissions": ["storage"]
+    },
+    {
+      "id": "example-needs-worker",
+      "name": "Example with service worker",
+      "version": "2.1",
+      "description": "Shows how an extension that is not supported yet looks in the list.",
+      "url": "https://example.com/needs-worker.zip",
+      "manifest_version": 3,
+      "background": true,
+      "content_scripts": false,
+      "popup": false,
+      "apis": ["webRequest"],
+      "permissions": ["webRequest"]
+    }
+  ]
+}

@@ -25,6 +25,7 @@ class Palette(
     val onAccent: Color,
     val alert: Color,
     val safe: Color,
+    val warn: Color,
     val rule: Color,
 )
 
@@ -37,6 +38,7 @@ val LightPalette = Palette(
     onAccent = Color(0xFFFFFFFF),
     alert = Color(0xFFB8286F),
     safe = Color(0xFF25805F),
+    warn = Color(0xFF9A6A1F),
     rule = Color(0xFFCBD5D8),
 )
 
@@ -49,6 +51,7 @@ val DarkPalette = Palette(
     onAccent = Color(0xFF0B1823),
     alert = Color(0xFFE0529A),
     safe = Color(0xFF4FC49A),
+    warn = Color(0xFFE0A84F),
     rule = Color(0xFF24394B),
 )
 

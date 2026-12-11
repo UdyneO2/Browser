@@ -27,7 +27,8 @@ data class ExtInfo(
     val enabled: Boolean,
     val manifest: JSONObject,
     val popup: String?,
-    val warnings: List<String>,
+    val support: Support,
+    val reasons: List<String>,
 )
 
 interface ExtHost {
@@ -100,6 +101,7 @@ class ExtensionManager(private val ctx: Context) {
         val id = dir.name
         val action = mf.optJSONObject("action") ?: mf.optJSONObject("browser_action")
         val popup = action?.optString("default_popup")?.takeIf { it.isNotBlank() }
+        val a = analyze(dir, mf, popup != null)
         return ExtInfo(
             id = id,
             name = localized(dir, mf, mf.optString("name", id)),
@@ -109,23 +111,21 @@ class ExtensionManager(private val ctx: Context) {
             enabled = sp.getBoolean("on_$id", true),
             manifest = mf,
             popup = popup,
-            warnings = analyze(dir, mf),
+            support = a.support,
+            reasons = a.reasons,
         )
     }
 
-    private val supportedApis = setOf("runtime", "storage", "downloads", "tabs", "scripting", "i18n", "extension")
-
-    private fun analyze(dir: File, mf: JSONObject): List<String> {
-        val w = ArrayList<String>()
-        if (mf.optInt("manifest_version", 3) != 3) w.add("Manifest V2: only basic features work")
-        if (mf.has("background")) w.add("Background script or service worker is not supported")
+    private fun analyze(dir: File, mf: JSONObject, hasPopup: Boolean): Assessment {
         val used = sortedSetOf<String>()
         dir.walkTopDown().filter { it.isFile && it.extension == "js" && it.length() < 2_000_000 }.forEach { f ->
             Regex("(?:chrome|browser)\\.([a-zA-Z]+)\\.").findAll(f.readText()).forEach { used.add(it.groupValues[1]) }
         }
-        val bad = used.filter { it !in supportedApis }
-        if (bad.isNotEmpty()) w.add("Uses APIs that are not supported: " + bad.joinToString(", "))
-        return w
+        val perms = HashSet<String>()
+        mf.optJSONArray("permissions")?.let { a -> for (i in 0 until a.length()) perms.add(a.optString(i)) }
+        val cs = mf.optJSONArray("content_scripts")
+        val runnable = (cs != null && cs.length() > 0) || hasPopup
+        return assess(mf.optInt("manifest_version", 3), mf.has("background"), used, perms, runnable)
     }
 
     fun setEnabled(id: String, on: Boolean) {

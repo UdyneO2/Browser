@@ -52,6 +52,23 @@ class Prefs(ctx: Context) {
         get() = sp.getLong("lists_at", 0L)
         set(v) = sp.edit().putLong("lists_at", v).apply()
 
+    /** Hosts where blocking is switched off. Stored without a leading "www.". */
+    var allowedSites: Set<String>
+        get() = sp.getStringSet("allowed_sites", emptySet()) ?: emptySet()
+        set(v) = sp.edit().putStringSet("allowed_sites", HashSet(v)).apply()
+
+    fun isSiteAllowed(host: String) = host.isNotEmpty() && host.removePrefix("www.") in allowedSites
+
+    fun setSiteAllowed(host: String, allowed: Boolean) {
+        val h = host.removePrefix("www.")
+        if (h.isEmpty()) return
+        allowedSites = if (allowed) allowedSites + h else allowedSites - h
+    }
+
+    var catalogUrl: String
+        get() = sp.getString("catalog_url", "") ?: ""
+        set(v) = sp.edit().putString("catalog_url", v).apply()
+
     companion object {
         val SEARCH_ENGINES = listOf(
             "DuckDuckGo" to "https://duckduckgo.com/?q=%s",

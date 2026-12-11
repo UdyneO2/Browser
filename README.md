@@ -1,4 +1,4 @@
-# Udyneos Browser (v0.1-beta)
+# Udyneos Browser (0.1.1-beta)
 
 Browser Android dengan inti Rust. Package: `com.udyneos.browser`.
 
@@ -8,11 +8,11 @@ Browser Android dengan inti Rust. Package: `com.udyneos.browser`.
 - **UI Kotlin + Jetpack Compose** (`app/`): tab, bilah alamat di bawah, unduhan, bookmark/riwayat, pengaturan,
   pemutar video (Media3), ekstensi Chrome (subset, eksperimental).
 
-Dokumen desain: [`udyneos-browser-design.md`](udyneos-browser-design.md).
+Dokumen desain: [`udyneos-browser-design.md`](udyneos-browser-design.md). Rencana berikutnya: [`plan.md`](plan.md). Riwayat versi: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Membangun APK
 
-APK dibangun di CI (GitHub Actions): push ke GitHub, lalu ambil artefak `udyneos-browser-0.1-beta.apk`
+APK dibangun di CI (GitHub Actions): push ke GitHub, lalu ambil artefak `udyneos-browser-<versi>.apk`
 dari tab Actions (workflow *Build APK*, bisa juga dijalankan manual).
 
 Lokal (butuh JDK 17, Android SDK + NDK 27, Rust, `cargo-ndk`, Gradle 8.14):
@@ -38,5 +38,5 @@ cd core && cargo test      # 12 tes unit + 8 tes integrasi (server lokal dengan 
 - Iklan di dalam video YouTube tidak bisa diblokir lewat WebView.
 - Ekstensi: hanya subset API Chrome; tanpa background service worker. Berlaku untuk tab yang dibuka setelah instalasi.
 - Proxy DNS lokal terbuka bagi aplikasi lain di perangkat yang sama (hanya loopback).
-- Tab tidak dipulihkan setelah aplikasi ditutup. Belum ada pencarian di halaman.
+- Aturan status dukungan ekstensi dites lewat `tools/SupportCheck.kt` (Kotlin murni, bisa dijalankan tanpa Android).
 - Kode Kotlin ditulis tanpa Android SDK di tangan: kompilasi pertama di CI mungkin memunculkan beberapa galat kecil.

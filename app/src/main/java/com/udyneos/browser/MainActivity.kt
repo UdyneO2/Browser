@@ -49,7 +49,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         tabs = TabManager(this)
         tabs.launchChooser = { fileChooser.launch(it) }
-        tabs.newTab(intent?.data?.toString())
+        val restored = tabs.restore()
+        val start = intent?.data?.toString()
+        if (start != null) tabs.newTab(start) else if (!restored) tabs.newTab()
         if (intent?.getStringExtra("screen") == "downloads") screen = Screen.Downloads
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

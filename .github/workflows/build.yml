@@ -71,10 +71,12 @@ jobs:
 
       - name: Name the APK
         run: |
-          cp app/build/outputs/apk/release/app-release.apk udyneos-browser-0.1-beta.apk
-          ls -la udyneos-browser-0.1-beta.apk
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          cp app/build/outputs/apk/release/app-release.apk "udyneos-browser-$VERSION.apk"
+          echo "APK_NAME=udyneos-browser-$VERSION.apk" >> "$GITHUB_ENV"
+          ls -la "udyneos-browser-$VERSION.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: udyneos-browser-0.1-beta
-          path: udyneos-browser-0.1-beta.apk
+          name: udyneos-browser
+          path: ${{ env.APK_NAME }}

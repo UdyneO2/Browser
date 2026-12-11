@@ -25,10 +25,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.view.drawToBitmap
 import androidx.webkit.ProfileStore
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.io.ByteArrayInputStream
 
 enum class Sec { NONE, SECURE, INSECURE, BROKEN }
@@ -46,8 +49,22 @@ class Tab(val id: Int, val isPrivate: Boolean, private val mgr: TabManager) {
     var canGoForward by mutableStateOf(false)
     var sec by mutableStateOf(Sec.NONE)
     var loading by mutableStateOf(false)
+    /** True while the person scrolls down: the address bar shrinks to the host name. */
+    var barCollapsed by mutableStateOf(false)
+    var thumb by mutableStateOf<Bitmap?>(null)
+    var findCount by mutableIntStateOf(0)
+    var findIndex by mutableIntStateOf(0)
     val blocked = mutableStateListOf<String>()
     val media = mutableStateListOf<String>()
+
+    /** Restored tabs load their page only when first shown. */
+    var lazyUrl: String? = null
+
+    fun ensureLoaded() {
+        val u = lazyUrl ?: return
+        lazyUrl = null
+        loadUrlChecked(u)
+    }
 
     /** upgraded URL -> the http:// URL the person asked for, used to offer a fallback. */
     private val upgraded = HashMap<String, String>()
@@ -76,6 +93,14 @@ class Tab(val id: Int, val isPrivate: Boolean, private val mgr: TabManager) {
         CookieManager.getInstance().setAcceptThirdPartyCookies(w, false)
         if (isPrivate) s.cacheMode = WebSettings.LOAD_NO_CACHE
         w.setBackgroundColor(0)
+        w.setOnScrollChangeListener { _, _, y, _, oldY ->
+            val dy = y - oldY
+            if (y <= 0) barCollapsed = false else if (dy > 8) barCollapsed = true else if (dy < -8) barCollapsed = false
+        }
+        w.setFindListener { active, total, _ ->
+            findIndex = active
+            findCount = total
+        }
         w.webViewClient = Client()
         w.webChromeClient = Chrome()
         w.setDownloadListener { u, ua, cd, mime, len ->
@@ -94,6 +119,32 @@ class Tab(val id: Int, val isPrivate: Boolean, private val mgr: TabManager) {
         }
         Engine.extensions.attach(w)
     }
+
+    /** Small picture of the page for the tab overview. Needs the view to be on screen. */
+    fun captureThumb() {
+        if (url.isEmpty() || !web.isAttachedToWindow || web.width <= 0 || web.height <= 0) return
+        try {
+            val full = web.drawToBitmap()
+            val w = 360
+            val h = (w.toFloat() * full.height / full.width).toInt().coerceAtLeast(1)
+            val small = Bitmap.createScaledBitmap(full, w, h, true)
+            if (small !== full) full.recycle()
+            thumb = small
+        } catch (_: Throwable) {
+        }
+    }
+
+    fun find(q: String) {
+        if (q.isEmpty()) {
+            web.clearMatches()
+            findCount = 0
+            findIndex = 0
+        } else {
+            web.findAllAsync(q)
+        }
+    }
+
+    fun findNext(forward: Boolean) = web.findNext(forward)
 
     fun navigate(input: String) {
         val target = Engine.core.normalizeInput(input, Engine.prefs.searchTemplate)
@@ -121,6 +172,12 @@ class Tab(val id: Int, val isPrivate: Boolean, private val mgr: TabManager) {
     }
 
     // ------------------------------------------------------------------ clients
+
+    private fun pageHost(): String = try {
+        Uri.parse(url).host ?: ""
+    } catch (_: Exception) {
+        ""
+    }
 
     private fun secFor(u: String) = when {
         u.startsWith("https://") -> Sec.SECURE
@@ -198,7 +255,7 @@ p{margin:0 0 14px;max-width:34em}.u{color:$dim;word-break:break-all;font-size:14
             val u = uri.toString()
             if (!u.startsWith("http")) return null
             val host = uri.host ?: ""
-            if (!request.isForMainFrame && Engine.core.adblockShouldBlock(u, url, typeOf(request))) {
+            if (!request.isForMainFrame && !Engine.prefs.isSiteAllowed(pageHost()) && Engine.core.adblockShouldBlock(u, url, typeOf(request))) {
                 main.post {
                     blocked.add(host)
                     Engine.noteBlocked(host)
@@ -225,6 +282,7 @@ p{margin:0 0 14px;max-width:34em}.u{color:$dim;word-break:break-all;font-size:14
 
         private fun injectCosmetic(view: WebView, u: String) {
             if (!u.startsWith("http")) return
+            if (Engine.prefs.isSiteAllowed(Uri.parse(u).host ?: "")) return
             val css = Engine.core.adblockCosmeticCss(u)
             if (css.isBlank()) return
             view.evaluateJavascript(
@@ -244,6 +302,7 @@ p{margin:0 0 14px;max-width:34em}.u{color:$dim;word-break:break-all;font-size:14
             val t = view.title ?: ""
             if (t.isNotBlank()) title = t
             if (!isPrivate) Engine.store.addHistory(u, title)
+            mgr.saveSession()
         }
 
         override fun doUpdateVisitedHistory(view: WebView, u: String, isReload: Boolean) {
@@ -340,16 +399,32 @@ class TabManager(val activity: ComponentActivity) : ExtHost {
         if (privateSupported) deletePrivateProfile()
     }
 
-    fun newTab(url: String? = null, private: Boolean = false, select: Boolean = true): Tab {
+    fun newTab(url: String? = null, private: Boolean = false, select: Boolean = true, lazy: Boolean = false, title: String = ""): Tab {
+        if (select) current?.captureThumb()
         val t = Tab(nextId++, private && privateSupported, this)
         tabs.add(t)
-        if (select) currentId = t.id
-        if (!url.isNullOrBlank()) t.navigate(url)
+        if (!url.isNullOrBlank()) {
+            if (lazy) {
+                t.url = url
+                t.title = title
+                t.lazyUrl = url
+            } else {
+                t.navigate(url)
+            }
+        }
+        if (select) setCurrent(t.id)
+        saveSession()
         return t
     }
 
-    fun select(id: Int) {
+    private fun setCurrent(id: Int) {
         currentId = id
+        current?.ensureLoaded()
+    }
+
+    fun select(id: Int) {
+        setCurrent(id)
+        saveSession()
     }
 
     fun close(id: Int) {
@@ -357,9 +432,48 @@ class TabManager(val activity: ComponentActivity) : ExtHost {
         if (i < 0) return
         val t = tabs.removeAt(i)
         t.destroy()
-        if (currentId == id) currentId = tabs.getOrNull(minOf(i, tabs.size - 1))?.id ?: -1
+        if (currentId == id) setCurrent(tabs.getOrNull(minOf(i, tabs.size - 1))?.id ?: -1)
         if (tabs.none { it.isPrivate } && privateSupported) deletePrivateProfile()
         if (tabs.isEmpty()) newTab()
+        saveSession()
+    }
+
+    // ------------------------------------------------------------------ session
+
+    private val sessionFile = File(activity.filesDir, "session.json")
+
+    /** Saves open normal tabs (never private ones) so they come back after a restart. */
+    fun saveSession() {
+        try {
+            val saved = tabs.filter { !it.isPrivate && it.url.startsWith("http") }
+            val arr = JSONArray()
+            saved.forEach { arr.put(JSONObject().put("url", it.lazyUrl ?: it.url).put("title", it.title)) }
+            val cur = saved.indexOfFirst { it.id == currentId }
+            val tmp = File(sessionFile.path + ".tmp")
+            tmp.writeText(JSONObject().put("current", cur).put("tabs", arr).toString())
+            tmp.renameTo(sessionFile)
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Returns true when at least one tab came back. */
+    fun restore(): Boolean {
+        return try {
+            val o = JSONObject(sessionFile.readText())
+            val arr = o.getJSONArray("tabs")
+            if (arr.length() == 0) return false
+            val cur = o.optInt("current", 0).coerceIn(0, arr.length() - 1)
+            var curId = -1
+            for (i in 0 until arr.length()) {
+                val e = arr.getJSONObject(i)
+                val t = newTab(e.getString("url"), false, false, true, e.optString("title"))
+                if (i == cur) curId = t.id
+            }
+            setCurrent(curId)
+            true
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun deletePrivateProfile() {

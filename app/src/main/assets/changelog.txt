@@ -1,0 +1,7 @@
+0.1.1
+The extension list shows whether each extension is supported, partly supported or not supported, with the reason.
+Extensions can be installed from a list at an https address.
+Open tabs come back after you close the app.
+Find in page.
+Ad blocking can be turned off for a single site.
+New layout in the style of Safari: the address bar shrinks while you scroll, and tabs appear as page cards.

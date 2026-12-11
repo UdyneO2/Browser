@@ -10,6 +10,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -78,8 +79,13 @@ fun BrowserScreen(tabs: TabManager, go: (Screen) -> Unit) {
     val ctx = LocalContext.current
     val tab = tabs.current
     var sheet by remember { mutableStateOf<Sheet?>(null) }
+    var finding by remember { mutableStateOf(false) }
 
     BackHandler(enabled = sheet != null) { sheet = null }
+    BackHandler(enabled = finding && sheet == null) {
+        finding = false
+        tab?.web?.clearMatches()
+    }
     LaunchedEffect(tabs.message) {
         tabs.message?.let {
             Toast.makeText(ctx, it, Toast.LENGTH_SHORT).show()
@@ -106,12 +112,22 @@ fun BrowserScreen(tabs: TabManager, go: (Screen) -> Unit) {
                     }
                 }
             }
-            AddressBar(tab, tabs, onShield = { sheet = Sheet.Shield }, onMenu = { sheet = Sheet.Menu }, onTabs = { go(Screen.Tabs) })
+            if (finding && tab != null) {
+                FindBar(tab) {
+                    finding = false
+                    tab.web.clearMatches()
+                }
+            } else {
+                AddressBar(tab, tabs, onShield = { sheet = Sheet.Shield }, onMenu = { sheet = Sheet.Menu }, onTabs = {
+                    tab?.captureThumb()
+                    go(Screen.Tabs)
+                })
+            }
         }
 
         when (sheet) {
             Sheet.Shield -> if (tab != null) ShieldSheet(tab, onClose = { sheet = null })
-            Sheet.Menu -> MenuSheet(tabs, go, onClose = { sheet = null })
+            Sheet.Menu -> MenuSheet(tabs, go, onClose = { sheet = null }, onFind = { finding = true })
             null -> {}
         }
 
@@ -214,7 +230,18 @@ private fun AddressBar(tab: Tab?, tabs: TabManager, onShield: () -> Unit, onMenu
         else -> p.rule
     }
 
-    Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(p.surface)) {
+    val collapsed = tab?.barCollapsed == true && !editing && tab?.url?.isNotEmpty() == true
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+
+    Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(p.surface).animateContentSize()) {
+        if (collapsed) {
+            Row(Modifier.height(40.dp).fillMaxWidth().clickable { tab?.barCollapsed = false }, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.width(4.dp).fillMaxHeight().background(rail))
+                Box(Modifier.weight(1f).padding(end = 4.dp), contentAlignment = Alignment.Center) {
+                    Text(hostOf(tab!!.url).removePrefix("www."), style = Ty.label, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        } else {
         Row(Modifier.height(52.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(4.dp).fillMaxHeight().background(rail))
             Box(Modifier.size(48.dp).clickable(onClickLabel = "Page protection", onClick = onShield), contentAlignment = Alignment.Center) {
@@ -263,12 +290,18 @@ private fun AddressBar(tab: Tab?, tabs: TabManager, onShield: () -> Unit, onMenu
         Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
             IconTap(G.Back, { tab?.web?.goBack() }, "Back", enabled = tab?.canGoBack == true)
             IconTap(G.Forward, { tab?.web?.goForward() }, "Forward", enabled = tab?.canGoForward == true)
-            IconTap(G.Plus, { tabs.newTab() }, "New tab")
+            IconTap(G.Share, {
+                val u = tab?.url ?: ""
+                if (u.startsWith("http")) {
+                    ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, u), null))
+                }
+            }, "Share", enabled = tab?.url?.startsWith("http") == true)
+            IconTap(G.Menu, onMenu, "Menu")
             Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Tabs", onClick = onTabs), contentAlignment = Alignment.Center) {
                 Glyph(G.Tabs, p.text)
                 Text(tabs.tabs.size.toString(), style = Ty.caption.copy(fontSize = 11.sp), color = p.text, modifier = Modifier.padding(top = 2.dp))
             }
-            IconTap(G.Menu, onMenu, "Menu")
+        }
         }
     }
 }
@@ -362,6 +395,17 @@ private fun ShieldSheet(tab: Tab, onClose: () -> Unit) {
                 tab.web.reload()
             }
         }
+        val host = hostOf(tab.url)
+        if (on && host.isNotEmpty()) {
+            var siteOn by remember(host) { mutableStateOf(!Engine.prefs.isSiteAllowed(host)) }
+            SettingRow("Block on this site", if (siteOn) "Blocking is on for $host" else "$host is allowed to show ads and trackers") {
+                UdySwitch(siteOn) {
+                    siteOn = it
+                    Engine.prefs.setSiteAllowed(host, !it)
+                    tab.web.reload()
+                }
+            }
+        }
         val counts = tab.blocked.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }
         Text("Stopped on this page (${tab.blocked.size})", style = Ty.heading, color = p.text, modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
         if (counts.isEmpty()) {
@@ -402,7 +446,7 @@ private fun ShieldSheet(tab: Tab, onClose: () -> Unit) {
 }
 
 @Composable
-private fun MenuSheet(tabs: TabManager, go: (Screen) -> Unit, onClose: () -> Unit) {
+private fun MenuSheet(tabs: TabManager, go: (Screen) -> Unit, onClose: () -> Unit, onFind: () -> Unit) {
     val p = LocalPalette.current
     val ctx = LocalContext.current
     val tab = tabs.current
@@ -425,6 +469,7 @@ private fun MenuSheet(tabs: TabManager, go: (Screen) -> Unit, onClose: () -> Uni
         if (tabs.privateSupported) Item(G.Mask, "New private tab", "Separate cookies and history, deleted when closed") { tabs.newTab(null, true) }
         if (tab != null && tab.url.startsWith("http")) {
             Item(if (marked) G.StarFilled else G.Star, if (marked) "Remove bookmark" else "Bookmark this page") { Engine.store.toggleBookmark(tab.url, tab.title) }
+            Item(G.Search, "Find in page") { onFind() }
             Item(G.Share, "Share link") {
                 ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, tab.url), null))
             }
@@ -437,5 +482,39 @@ private fun MenuSheet(tabs: TabManager, go: (Screen) -> Unit, onClose: () -> Uni
             Item(G.Puzzle, e.name, "Open extension popup") { tabs.popup = e }
         }
         Item(G.Gear, "Settings") { go(Screen.Settings) }
+    }
+}
+
+@Composable
+private fun FindBar(tab: Tab, onDone: () -> Unit) {
+    val p = LocalPalette.current
+    var q by remember { mutableStateOf("") }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(p.surface)) {
+        Row(Modifier.height(52.dp).fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                if (q.isEmpty()) Text("Find in page", style = Ty.body, color = p.dim)
+                BasicTextField(
+                    value = q,
+                    onValueChange = {
+                        q = it
+                        tab.find(it)
+                    },
+                    singleLine = true,
+                    textStyle = Ty.body.copy(color = p.text),
+                    cursorBrush = SolidColor(p.accent),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { tab.findNext(true) }),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                )
+            }
+            if (q.isNotEmpty()) {
+                Text(if (tab.findCount == 0) "No results" else "${tab.findIndex + 1} of ${tab.findCount}", style = Ty.caption, color = p.dim)
+            }
+            IconTap(G.Up, { tab.findNext(false) }, "Previous result", enabled = tab.findCount > 0)
+            IconTap(G.Down, { tab.findNext(true) }, "Next result", enabled = tab.findCount > 0)
+            TextAction("Done", onDone)
+        }
     }
 }

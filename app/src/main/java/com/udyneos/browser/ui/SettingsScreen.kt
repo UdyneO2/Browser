@@ -42,6 +42,7 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
     var limit by remember { mutableStateOf(prefs.speedLimitKbps) }
     var updating by remember { mutableStateOf(false) }
     var updated by remember { mutableStateOf(prefs.listsUpdatedAt) }
+    var allowed by remember { mutableStateOf(prefs.allowedSites.sorted()) }
 
     fun applyDns(v: String) {
         dns = v
@@ -78,6 +79,17 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
                     }
                 }.start()
             }, enabled = !updating)
+        }
+        if (allowed.isNotEmpty()) {
+            Text("Sites without blocking", style = Ty.label, color = p.dim, modifier = Modifier.padding(start = 20.dp, top = 12.dp))
+            allowed.forEach { h ->
+                SettingRow(h) {
+                    TextAction("Block again", {
+                        prefs.setSiteAllowed(h, false)
+                        allowed = prefs.allowedSites.sorted()
+                    })
+                }
+            }
         }
         SettingRow("Clear browsing data", "Cookies, site data, cache and history") {
             TextAction("Clear", {
@@ -144,7 +156,21 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
         } catch (_: Exception) {
             "unknown"
         }
-        SettingRow("Udyneos 0.1-beta", "Page engine: Android System WebView $wv")
+        val ver = try {
+            ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: ""
+        } catch (_: Exception) {
+            ""
+        }
+        val notes = try {
+            ctx.assets.open("changelog.txt").bufferedReader().use { it.readText() }
+        } catch (_: Exception) {
+            ""
+        }
+        SettingRow("Udyneos $ver", "Page engine: Android System WebView $wv")
+        if (notes.isNotBlank()) {
+            Text("What's new", style = Ty.label, color = p.dim, modifier = Modifier.padding(start = 20.dp, top = 12.dp))
+            Hint(notes.trim())
+        }
         Hint("Beta software. Report problems before relying on it for sensitive browsing.", Modifier.padding(bottom = 32.dp))
     }
 }

@@ -7,3 +7,4 @@ local.properties
 *.apk
 *.iml
 .idea/
+app/beta.keystore
