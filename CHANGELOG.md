@@ -2,6 +2,10 @@
 
 Each update gets its own version number: 0.1.1, 0.1.2 and so on. 0.2 is planned in [plan.md](plan.md).
 
+## 0.1.4
+
+- Fixed the build error from CI: the theme and motion setters in `Prefs.kt` had the same JVM signature as the generated property setters. They are now `chooseTheme` and `chooseMotion`.
+
 ## 0.1.3
 
 - All app text is now Indonesian. Strings live in the Kotlin files for now, so a second language will need a move to string resources first.

@@ -57,11 +57,11 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
 
         SectionTitle("Tampilan")
         listOf(0 to "Ikuti sistem", 1 to "Terang", 2 to "Gelap").forEach { (v, label) ->
-            ChoiceRow(label, selected = Engine.prefs.theme == v) { Engine.prefs.setTheme(v) }
+            ChoiceRow(label, selected = Engine.prefs.theme == v) { Engine.prefs.chooseTheme(v) }
         }
         Hint("Kecepatan animasi")
         listOf(0 to "Halus", 1 to "Cepat", 2 to "Tanpa gerak").forEach { (v, label) ->
-            ChoiceRow(label, selected = Engine.prefs.motion == v) { Engine.prefs.setMotion(v) }
+            ChoiceRow(label, selected = Engine.prefs.motion == v) { Engine.prefs.chooseMotion(v) }
         }
 
         SectionTitle("Privasi dan keamanan")

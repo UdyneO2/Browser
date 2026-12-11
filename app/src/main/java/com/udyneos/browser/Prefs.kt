@@ -17,7 +17,7 @@ class Prefs(ctx: Context) {
     var theme by mutableIntStateOf(sp.getInt("theme", 0))
         private set
 
-    fun setTheme(v: Int) {
+    fun chooseTheme(v: Int) {
         theme = v
         sp.edit().putInt("theme", v).apply()
     }
@@ -26,7 +26,7 @@ class Prefs(ctx: Context) {
     var motion by mutableIntStateOf(sp.getInt("motion", 0))
         private set
 
-    fun setMotion(v: Int) {
+    fun chooseMotion(v: Int) {
         motion = v
         sp.edit().putInt("motion", v).apply()
     }
