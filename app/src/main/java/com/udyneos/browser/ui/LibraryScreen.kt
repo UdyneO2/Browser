@@ -32,16 +32,16 @@ fun LibraryScreen(tabs: TabManager, back: () -> Unit) {
     val list = if (showHistory) Engine.store.history.toList() else Engine.store.bookmarks.toList()
 
     Column(Modifier.fillMaxSize().background(p.bg).systemBarsPadding()) {
-        ScreenHeader("Library", back) {
-            if (showHistory && list.isNotEmpty()) TextAction("Clear", { Engine.store.clearHistory() }, color = p.alert)
+        ScreenHeader("Pustaka", back) {
+            if (showHistory && list.isNotEmpty()) TextAction("Hapus", { Engine.store.clearHistory() }, color = p.alert)
         }
         Row(Modifier.padding(horizontal = 12.dp)) {
-            TextAction("Bookmarks", { showHistory = false }, color = if (!showHistory) p.accent else p.dim)
-            TextAction("History", { showHistory = true }, color = if (showHistory) p.accent else p.dim)
+            TextAction("Bookmark", { showHistory = false }, color = if (!showHistory) p.accent else p.dim)
+            TextAction("Riwayat", { showHistory = true }, color = if (showHistory) p.accent else p.dim)
         }
         if (list.isEmpty()) {
             Text(
-                if (showHistory) "Pages you visit are listed here. Private tabs are never recorded." else "Pages you bookmark are listed here. Use the menu on any page to add one.",
+                if (showHistory) "Halaman yang Anda kunjungi tampil di sini. Tab privat tidak pernah dicatat." else "Halaman yang Anda bookmark tampil di sini. Pakai menu di halaman mana pun untuk menambahkan.",
                 style = Ty.body, color = p.dim, modifier = Modifier.padding(20.dp),
             )
         }
@@ -60,7 +60,7 @@ fun LibraryScreen(tabs: TabManager, back: () -> Unit) {
                         UrlText(e.url)
                         if (showHistory) Text(formatTime(e.time), style = Ty.caption, color = p.dim)
                     }
-                    IconTap(G.Close, { remove(showHistory, e) }, "Remove", tint = p.dim)
+                    IconTap(G.Close, { remove(showHistory, e) }, "Hapus", tint = p.dim)
                 }
             }
         }

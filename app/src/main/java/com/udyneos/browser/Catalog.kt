@@ -29,7 +29,7 @@ object Catalog {
     private const val MAX_FILE = 60_000_000
 
     private fun open(url: String): HttpURLConnection {
-        require(url.startsWith("https://")) { "Only https addresses are allowed" }
+        require(url.startsWith("https://")) { "Hanya alamat https yang diizinkan" }
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 15000
         c.readTimeout = 30000
@@ -46,9 +46,9 @@ object Catalog {
     fun fetch(listUrl: String): Result<List<CatalogItem>> = try {
         val c = open(listUrl)
         try {
-            require(c.responseCode == 200) { "The list server answered ${c.responseCode}" }
+            require(c.responseCode == 200) { "Server daftar menjawab ${c.responseCode}" }
             val bytes = c.inputStream.use { it.readNBytes(MAX_LIST + 1) }
-            require(bytes.size <= MAX_LIST) { "The list is too large" }
+            require(bytes.size <= MAX_LIST) { "Daftar terlalu besar" }
             val arr = JSONObject(String(bytes)).getJSONArray("extensions")
             Result.success(
                 (0 until arr.length()).mapNotNull { i ->
@@ -84,7 +84,7 @@ object Catalog {
         return try {
             val c = open(item.url)
             try {
-                require(c.responseCode == 200) { "The download server answered ${c.responseCode}" }
+                require(c.responseCode == 200) { "Server unduhan menjawab ${c.responseCode}" }
                 val md = MessageDigest.getInstance("SHA-256")
                 var total = 0L
                 c.inputStream.use { input ->
@@ -94,14 +94,14 @@ object Catalog {
                             val n = input.read(buf)
                             if (n < 0) break
                             total += n
-                            require(total <= MAX_FILE) { "The file is too large" }
+                            require(total <= MAX_FILE) { "Berkas terlalu besar" }
                             md.update(buf, 0, n)
                             out.write(buf, 0, n)
                         }
                     }
                 }
                 val hash = md.digest().joinToString("") { "%02x".format(it) }
-                require(item.sha256.isEmpty() || item.sha256 == hash) { "The file does not match the hash in the list" }
+                require(item.sha256.isEmpty() || item.sha256 == hash) { "Berkas tidak cocok dengan hash di daftar" }
             } finally {
                 c.disconnect()
             }

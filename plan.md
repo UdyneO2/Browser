@@ -4,13 +4,13 @@
 
 A browser you can use every day on your phone. It should look and behave like Safari, block ads and trackers on its own, download files with several connections at once, and tell you plainly which Chrome extensions will work in it.
 
-## Where things stand (0.1.1)
+## Where things stand (0.1.2)
 
 The Rust core has 20 passing tests: ad block, secure DNS, the local DNS proxy, and the download engine with pause, resume and restart recovery.
 
 The Android app has never been built or run. The Kotlin code (about 3,000 lines) passes a syntax check, but nothing has compiled it against the Android SDK, and no one has opened it on a phone. The CI build reached the signing step before the last fix and has not been run since. Everything in this plan that touches the app is unproven until that changes.
 
-0.1.1 added the support status in the extension list, installing from a list, tab restore, find in page, per-site blocking and the Safari-style layout. The details are in [CHANGELOG.md](CHANGELOG.md).
+0.1.1 added the support status in the extension list, installing from a list, tab restore, find in page, per-site blocking and the Safari-style layout. 0.1.2 added animations, swipe between tabs, the exit prompt, a floating address bar, a theme choice and an optional media download button. The details are in [CHANGELOG.md](CHANGELOG.md).
 
 ## How versions work
 

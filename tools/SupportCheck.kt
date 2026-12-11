@@ -10,7 +10,7 @@ fun main() {
     check("service worker + content script is PARTIAL", sw.support == Support.PARTIAL && sw.reasons.size == 1 && sw.reasons[0].contains("service worker"))
 
     val swOnly = assess(3, true, setOf("runtime"), emptySet(), false)
-    check("service worker and nothing runnable is NONE", swOnly.support == Support.NONE && swOnly.reasons.last().contains("No content script"))
+    check("service worker and nothing runnable is NONE", swOnly.support == Support.NONE && swOnly.reasons.last().contains("Tidak ada content script"))
 
     val dnr = assess(3, false, setOf("declarativeNetRequest"), setOf("declarativeNetRequest", "storage"), false)
     check("DNR-only blocker is NONE and names the API once", dnr.support == Support.NONE && dnr.reasons.any { it.endsWith("declarativeNetRequest") })
@@ -23,6 +23,6 @@ fun main() {
 
     val api = assess(3, false, setOf("tabs", "webRequest"), emptySet(), true)
     check("used unsupported API is reported", api.support == Support.PARTIAL && api.reasons[0].contains("webRequest"))
-    check("labels", supportLabel(Support.FULL) == "Supported" && supportLabel(Support.NONE) == "Not supported")
+    check("labels", supportLabel(Support.FULL) == "Didukung" && supportLabel(Support.NONE) == "Tidak didukung")
     println("ALL PASSED")
 }

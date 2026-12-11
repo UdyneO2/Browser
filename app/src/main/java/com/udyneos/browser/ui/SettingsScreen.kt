@@ -31,6 +31,8 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
     val prefs = Engine.prefs
     var adblock by remember { mutableStateOf(prefs.adblock) }
     var https by remember { mutableStateOf(prefs.httpsOnly) }
+    var confirmExit by remember { mutableStateOf(prefs.confirmExit) }
+    var sniff by remember { mutableStateOf(prefs.sniffMedia) }
     var dns by remember { mutableStateOf(prefs.dns) }
     var dnsError by remember { mutableStateOf<String?>(null) }
     var ip by remember { mutableStateOf(prefs.customDnsIp) }
@@ -51,20 +53,35 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().background(p.bg).systemBarsPadding().verticalScroll(rememberScrollState())) {
-        ScreenHeader("Settings", back)
+        ScreenHeader("Pengaturan", back)
 
-        SectionTitle("Privacy and security")
-        SettingRow("Block ads and trackers", "Requests are stopped before they load") {
+        SectionTitle("Tampilan")
+        listOf(0 to "Ikuti sistem", 1 to "Terang", 2 to "Gelap").forEach { (v, label) ->
+            ChoiceRow(label, selected = Engine.prefs.theme == v) { Engine.prefs.setTheme(v) }
+        }
+        Hint("Kecepatan animasi")
+        listOf(0 to "Halus", 1 to "Cepat", 2 to "Tanpa gerak").forEach { (v, label) ->
+            ChoiceRow(label, selected = Engine.prefs.motion == v) { Engine.prefs.setMotion(v) }
+        }
+
+        SectionTitle("Privasi dan keamanan")
+        SettingRow("Blokir iklan dan pelacak", "Permintaan dihentikan sebelum dimuat") {
             UdySwitch(adblock) { adblock = it; prefs.adblock = it; Engine.core.adblockSetEnabled(it) }
         }
-        SettingRow("HTTPS only", "Opens the encrypted version of a site first") {
+        SettingRow("Hanya HTTPS", "Membuka versi terenkripsi situs lebih dulu") {
             UdySwitch(https) { https = it; prefs.httpsOnly = it }
         }
+        SettingRow("Tampilkan tombol unduh untuk media", "Menambah tombol di atas halaman saat video atau audio ditemukan") {
+            UdySwitch(sniff) { sniff = it; prefs.sniffMedia = it }
+        }
+        SettingRow("Tanya sebelum keluar", "Menampilkan pertanyaan saat Kembali akan menutup app") {
+            UdySwitch(confirmExit) { confirmExit = it; prefs.confirmExit = it }
+        }
         SettingRow(
-            "Filter lists",
-            if (updated == 0L) "Using the small built-in list" else "Updated " + formatTime(updated),
+            "Daftar filter",
+            if (updated == 0L) "Memakai daftar bawaan yang kecil" else "Diperbarui " + formatTime(updated),
         ) {
-            TextAction(if (updating) "Updating…" else "Update now", {
+            TextAction(if (updating) "Memperbarui…" else "Perbarui sekarang", {
                 updating = true
                 Thread {
                     val r = Engine.updateFilterLists()
@@ -73,7 +90,7 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
                         updated = prefs.listsUpdatedAt
                         Toast.makeText(
                             ctx,
-                            r.fold({ if (it > 0) "Filter lists updated" else "The list server did not respond" }, { "Update failed: " + (it.message ?: "network error") }),
+                            r.fold({ if (it > 0) "Daftar filter diperbarui" else "Server daftar tidak menjawab" }, { "Pembaruan gagal: " + (it.message ?: "galat jaringan") }),
                             Toast.LENGTH_LONG,
                         ).show()
                     }
@@ -81,40 +98,40 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
             }, enabled = !updating)
         }
         if (allowed.isNotEmpty()) {
-            Text("Sites without blocking", style = Ty.label, color = p.dim, modifier = Modifier.padding(start = 20.dp, top = 12.dp))
+            Text("Situs tanpa pemblokiran", style = Ty.label, color = p.dim, modifier = Modifier.padding(start = 20.dp, top = 12.dp))
             allowed.forEach { h ->
                 SettingRow(h) {
-                    TextAction("Block again", {
+                    TextAction("Blokir lagi", {
                         prefs.setSiteAllowed(h, false)
                         allowed = prefs.allowedSites.sorted()
                     })
                 }
             }
         }
-        SettingRow("Clear browsing data", "Cookies, site data, cache and history") {
-            TextAction("Clear", {
+        SettingRow("Hapus data penjelajahan", "Cookie, data situs, cache, dan riwayat") {
+            TextAction("Hapus", {
                 tabs.clearBrowsingData()
-                Toast.makeText(ctx, "Browsing data cleared", Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, "Data penjelajahan dihapus", Toast.LENGTH_SHORT).show()
             }, color = p.alert)
         }
 
-        SectionTitle("Secure DNS")
-        Hint("Names are looked up over an encrypted connection (DNS over HTTPS). This applies to pages and downloads.")
+        SectionTitle("DNS aman")
+        Hint("Nama situs dicari lewat koneksi terenkripsi (DNS over HTTPS). Berlaku untuk halaman dan unduhan.")
         listOf(
-            "system" to "System default",
+            "system" to "Bawaan sistem",
             "cloudflare" to "Cloudflare (1.1.1.1)",
             "google" to "Google (8.8.8.8)",
             "quad9" to "Quad9 (9.9.9.9)",
-            "custom" to "Custom server",
+            "custom" to "Server kustom",
         ).forEach { (id, label) ->
             ChoiceRow(label, selected = dns == id) { if (id == "custom") { dns = id } else applyDns(id) }
         }
         if (dns == "custom") {
-            Field("Server IP address", ip, { ip = it }, placeholder = "9.9.9.9")
-            Field("Server name", host, { host = it }, placeholder = "dns.quad9.net")
+            Field("Alamat IP server", ip, { ip = it }, placeholder = "9.9.9.9")
+            Field("Nama server", host, { host = it }, placeholder = "dns.quad9.net")
             Field("Path", path, { path = it }, placeholder = "/dns-query")
             Row(Modifier.padding(horizontal = 12.dp)) {
-                TextAction("Apply", {
+                TextAction("Terapkan", {
                     prefs.customDnsIp = ip.trim(); prefs.customDnsHost = host.trim(); prefs.customDnsPath = path.trim()
                     applyDns("custom")
                 })
@@ -122,27 +139,27 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
         }
         dnsError?.let { Text(it, style = Ty.caption, color = p.alert, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
 
-        SectionTitle("Search engine")
+        SectionTitle("Mesin pencari")
         Prefs.SEARCH_ENGINES.forEach { (name, tpl) ->
             ChoiceRow(name, selected = search == tpl) { search = tpl; prefs.searchTemplate = tpl }
         }
 
-        SectionTitle("Downloads")
-        SettingRow("Connections per file", "More segments download faster on servers that allow it") {
+        SectionTitle("Unduhan")
+        SettingRow("Koneksi per berkas", "Lebih banyak segmen mengunduh lebih cepat di server yang mengizinkan") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextAction("−", { segments = (segments - 1).coerceAtLeast(1); prefs.segments = segments })
                 Text(segments.toString(), style = Ty.bodyStrong, color = p.text)
                 TextAction("+", { segments = (segments + 1).coerceAtMost(16); prefs.segments = segments })
             }
         }
-        SettingRow("Files at the same time") {
+        SettingRow("Berkas bersamaan") {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextAction("−", { concurrent = (concurrent - 1).coerceAtLeast(1); prefs.maxConcurrent = concurrent; Engine.core.downloadSetMaxConcurrent(concurrent.toUInt()) })
                 Text(concurrent.toString(), style = Ty.bodyStrong, color = p.text)
                 TextAction("+", { concurrent = (concurrent + 1).coerceAtMost(8); prefs.maxConcurrent = concurrent; Engine.core.downloadSetMaxConcurrent(concurrent.toUInt()) })
             }
         }
-        listOf(0 to "No speed limit", 512 to "512 KB/s", 1024 to "1 MB/s", 2048 to "2 MB/s", 5120 to "5 MB/s").forEach { (kb, label) ->
+        listOf(0 to "Tanpa batas kecepatan", 512 to "512 KB/s", 1024 to "1 MB/s", 2048 to "2 MB/s", 5120 to "5 MB/s").forEach { (kb, label) ->
             ChoiceRow(label, selected = limit == kb) {
                 limit = kb
                 prefs.speedLimitKbps = kb
@@ -150,7 +167,7 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
             }
         }
 
-        SectionTitle("About")
+        SectionTitle("Tentang")
         val wv = try {
             WebView.getCurrentWebViewPackage()?.versionName ?: "unknown"
         } catch (_: Exception) {
@@ -166,11 +183,11 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
         } catch (_: Exception) {
             ""
         }
-        SettingRow("Udyneos $ver", "Page engine: Android System WebView $wv")
+        SettingRow("Udyneos $ver", "Mesin halaman: Android System WebView $wv")
         if (notes.isNotBlank()) {
-            Text("What's new", style = Ty.label, color = p.dim, modifier = Modifier.padding(start = 20.dp, top = 12.dp))
+            Text("Yang baru", style = Ty.label, color = p.dim, modifier = Modifier.padding(start = 20.dp, top = 12.dp))
             Hint(notes.trim())
         }
-        Hint("Beta software. Report problems before relying on it for sensitive browsing.", Modifier.padding(bottom = 32.dp))
+        Hint("Perangkat lunak beta. Laporkan masalah sebelum dipakai untuk penjelajahan yang sensitif.", Modifier.padding(bottom = 32.dp))
     }
 }

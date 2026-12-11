@@ -1,7 +1,19 @@
+0.1.3
+Seluruh teks aplikasi kini berbahasa Indonesia.
+Menu tekan lama hanya muncul untuk tautan dan gambar http atau https, jadi menu bawaan situs dan pemilihan teks tidak terganggu.
+
+0.1.2
+Animasi singkat antar layar, dengan pengaturan untuk mempercepat atau mematikannya.
+Geser di bilah alamat untuk berpindah tab.
+Tombol Kembali di akhir riwayat bertanya dulu sebelum menutup app.
+Bilah alamat melayang dan laporan privasi di halaman awal.
+Tombol unduh opsional untuk video dan audio.
+Tema terang, gelap, atau ikut sistem.
+
 0.1.1
-The extension list shows whether each extension is supported, partly supported or not supported, with the reason.
-Extensions can be installed from a list at an https address.
-Open tabs come back after you close the app.
-Find in page.
-Ad blocking can be turned off for a single site.
-New layout in the style of Safari: the address bar shrinks while you scroll, and tabs appear as page cards.
+Daftar ekstensi menampilkan status dukungan beserta alasannya.
+Ekstensi bisa dipasang dari daftar di alamat https.
+Tab terbuka kembali setelah app ditutup.
+Cari di halaman.
+Pemblokiran iklan bisa dimatikan per situs.
+Tampilan ala Safari: bilah alamat mengecil saat menggulir, tab tampil sebagai kartu.

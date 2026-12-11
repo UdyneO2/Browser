@@ -70,7 +70,11 @@ object Ty {
 
 @Composable
 fun UdyTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+    val dark = when (com.udyneos.browser.Engine.prefs.theme) {
+        1 -> false
+        2 -> true
+        else -> isSystemInDarkTheme()
+    }
     val p = if (dark) DarkPalette else LightPalette
     val scheme = if (dark) {
         darkColorScheme(primary = p.accent, onPrimary = p.onAccent, background = p.bg, surface = p.surface, onSurface = p.text)

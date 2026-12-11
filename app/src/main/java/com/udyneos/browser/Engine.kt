@@ -1,5 +1,7 @@
 package com.udyneos.browser
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.app.Application
 import android.content.Context
 import androidx.compose.runtime.mutableStateListOf
@@ -38,8 +40,11 @@ object Engine {
         Thread({ reloadFilters() }, "filters").start()
     }
 
+    var blockedTotal by androidx.compose.runtime.mutableIntStateOf(0)
+
     fun noteBlocked(host: String) {
         if (host.isBlank()) return
+        blockedTotal++
         recentBlocked.remove(host)
         recentBlocked.add(0, host)
         while (recentBlocked.size > 12) recentBlocked.removeAt(recentBlocked.size - 1)
@@ -57,7 +62,7 @@ object Engine {
             applyProxy()
             null
         } catch (e: Exception) {
-            e.message ?: "DNS setup failed"
+            e.message ?: "Pengaturan DNS gagal"
         }
     }
 

@@ -29,21 +29,21 @@ fun assess(
     runnable: Boolean,
 ): Assessment {
     val reasons = ArrayList<String>()
-    if (background) reasons.add("Needs a background service worker. Not supported yet.")
-    if (manifestVersion != 3) reasons.add("Manifest V2. Only basic features work.")
+    if (background) reasons.add("Butuh service worker di latar belakang. Belum didukung.")
+    if (manifestVersion != 3) reasons.add("Manifest V2. Hanya fitur dasar yang berjalan.")
     val missing = (usedApis.filter { it !in SUPPORTED_APIS } + permissions.filter { it in UNSUPPORTED_PERMISSIONS }).toSortedSet()
-    if (missing.isNotEmpty()) reasons.add("Uses APIs that do not work yet: " + missing.joinToString(", "))
+    if (missing.isNotEmpty()) reasons.add("Memakai API yang belum berfungsi: " + missing.joinToString(", "))
     val support = when {
         reasons.isEmpty() -> Support.FULL
         runnable -> Support.PARTIAL
         else -> Support.NONE
     }
-    if (support == Support.NONE) reasons.add("No content script or popup that can run without them.")
+    if (support == Support.NONE) reasons.add("Tidak ada content script atau popup yang bisa jalan tanpa API itu.")
     return Assessment(support, reasons)
 }
 
 fun supportLabel(s: Support) = when (s) {
-    Support.FULL -> "Supported"
-    Support.PARTIAL -> "Partly supported"
-    Support.NONE -> "Not supported"
+    Support.FULL -> "Didukung"
+    Support.PARTIAL -> "Sebagian didukung"
+    Support.NONE -> "Tidak didukung"
 }

@@ -143,7 +143,7 @@ class ExtensionManager(private val ctx: Context) {
     /** Installs from a .zip or .crx file. Unpacks safely and replaces an older copy. */
     fun install(uri: Uri): Result<ExtInfo> = try {
         val bytes = ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
-        require(bytes.size in 100..60_000_000) { "File size is not valid" }
+        require(bytes.size in 100..60_000_000) { "Ukuran berkas tidak valid" }
         var start = 0
         if (bytes[0] == 'C'.code.toByte() && bytes[1] == 'r'.code.toByte() && bytes[2] == '2'.code.toByte() && bytes[3] == '4'.code.toByte()) {
             fun le(o: Int) = (bytes[o].toInt() and 255) or ((bytes[o + 1].toInt() and 255) shl 8) or
@@ -158,7 +158,7 @@ class ExtensionManager(private val ctx: Context) {
                 while (true) {
                     val e = zis.nextEntry ?: break
                     val out = File(tmp, e.name)
-                    require(out.canonicalPath.startsWith(tmp.canonicalPath + File.separator)) { "Unsafe path in archive" }
+                    require(out.canonicalPath.startsWith(tmp.canonicalPath + File.separator)) { "Jalur tidak aman di dalam arsip" }
                     if (e.isDirectory) {
                         out.mkdirs()
                     } else {
@@ -169,7 +169,7 @@ class ExtensionManager(private val ctx: Context) {
                                 val n = zis.read(buf)
                                 if (n < 0) break
                                 total += n
-                                require(total < 150_000_000) { "Archive is too large" }
+                                require(total < 150_000_000) { "Arsip terlalu besar" }
                                 o.write(buf, 0, n)
                             }
                         }
@@ -181,14 +181,14 @@ class ExtensionManager(private val ctx: Context) {
                 val only = tmp.listFiles()?.singleOrNull { it.isDirectory }
                 if (only != null && File(only, "manifest.json").exists()) base = only
             }
-            require(File(base, "manifest.json").exists()) { "manifest.json not found" }
+            require(File(base, "manifest.json").exists()) { "manifest.json tidak ditemukan" }
             val mf = readManifest(base)
             val name = localized(base, mf, mf.optString("name", "extension"))
             val hash = MessageDigest.getInstance("SHA-256").digest(name.toByteArray()).joinToString("") { "%02x".format(it) }
             val id = "ext" + hash.take(10)
             val target = File(root, id)
             target.deleteRecursively()
-            require(base.renameTo(target)) { "Could not store the extension" }
+            require(base.renameTo(target)) { "Ekstensi tidak bisa disimpan" }
             reload()
             Result.success(items.first { it.id == id })
         } finally {

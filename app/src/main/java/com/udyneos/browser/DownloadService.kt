@@ -21,8 +21,8 @@ class DownloadService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Downloads", NotificationManager.IMPORTANCE_LOW))
-        startForeground(NOTIF_ID, build("Starting download", 0, true), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Unduhan", NotificationManager.IMPORTANCE_LOW))
+        startForeground(NOTIF_ID, build("Memulai unduhan", 0, true), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         if (!running) {
             running = true
             handler.post(tick)
@@ -47,7 +47,7 @@ class DownloadService : Service() {
             val done = active.sumOf { it.downloadedBytes.toLong() }
             val speed = active.sumOf { it.speedBps.toLong() }
             val pct = if (total > 0) (done * 100 / total).toInt() else 0
-            val text = "${active.size} active · ${Downloads.formatBytes(speed)}/s"
+            val text = "${active.size} aktif · ${Downloads.formatBytes(speed)}/s"
             getSystemService(NotificationManager::class.java).notify(NOTIF_ID, build(text, pct, total <= 0))
             handler.postDelayed(this, 1000)
         }
@@ -60,7 +60,7 @@ class DownloadService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("Udyneos downloads")
+            .setContentTitle("Unduhan Udyneos")
             .setContentText(text)
             .setOnlyAlertOnce(true)
             .setOngoing(true)

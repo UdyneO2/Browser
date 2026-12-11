@@ -80,18 +80,18 @@ fun DownloadsScreen(back: () -> Unit) {
             Downloads.start(ctx, u, Engine.core.fileNameFromUrl(u, ""))
             link = ""
         } catch (e: Exception) {
-            Toast.makeText(ctx, e.message ?: "Could not start the download", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, e.message ?: "Unduhan tidak bisa dimulai", Toast.LENGTH_SHORT).show()
         }
     }
 
     Column(Modifier.fillMaxSize().background(p.bg).systemBarsPadding()) {
-        ScreenHeader("Downloads", back)
+        ScreenHeader("Unduhan", back)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(12.dp)).background(p.surface).padding(start = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.weight(1f)) {
-                if (link.isEmpty()) Text("Paste a link to download", style = Ty.body, color = p.dim)
+                if (link.isEmpty()) Text("Tempel tautan untuk diunduh", style = Ty.body, color = p.dim)
                 BasicTextField(
                     value = link,
                     onValueChange = { link = it },
@@ -107,7 +107,7 @@ fun DownloadsScreen(back: () -> Unit) {
         }
         if (list.isEmpty()) {
             Text(
-                "No downloads yet. Files you download from pages, and media found on a page, appear here.",
+                "Belum ada unduhan. Berkas yang Anda unduh dari halaman, dan media yang ditemukan di halaman, muncul di sini.",
                 style = Ty.body, color = p.dim, modifier = Modifier.padding(20.dp),
             )
         }
@@ -132,15 +132,15 @@ private fun DownloadItem(d: DownloadInfo) {
     val status = when (d.status) {
         "running" -> buildString {
             append(Downloads.formatBytes(done))
-            if (total > 0) append(" of ").append(Downloads.formatBytes(total))
+            if (total > 0) append(" dari ").append(Downloads.formatBytes(total))
             append(" · ").append(Downloads.formatBytes(d.speedBps.toLong())).append("/s")
-            append(if (d.resumable) " · ${d.segments} segments" else " · single connection")
+            append(if (d.resumable) " · ${d.segments} segmen" else " · satu koneksi")
         }
-        "queued" -> "Waiting for a free slot"
-        "paused" -> "Paused · " + Downloads.formatBytes(done) + if (total > 0) " of " + Downloads.formatBytes(total) else ""
+        "queued" -> "Menunggu slot kosong"
+        "paused" -> "Dijeda · " + Downloads.formatBytes(done) + if (total > 0) " dari " + Downloads.formatBytes(total) else ""
         "completed" -> Downloads.formatBytes(total)
-        "failed" -> d.error.ifBlank { "Failed" }
-        else -> "Cancelled"
+        "failed" -> d.error.ifBlank { "Gagal" }
+        else -> "Dibatalkan"
     }
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
         Text(File(d.destPath).name, style = Ty.bodyStrong, color = p.text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -149,27 +149,27 @@ private fun DownloadItem(d: DownloadInfo) {
         Row(Modifier.padding(top = 4.dp)) {
             when (d.status) {
                 "running", "queued" -> {
-                    TextAction("Pause", { Engine.core.downloadPause(d.id) })
-                    TextAction("Cancel", { Engine.core.downloadCancel(d.id, true) }, color = p.alert)
+                    TextAction("Jeda", { Engine.core.downloadPause(d.id) })
+                    TextAction("Batal", { Engine.core.downloadCancel(d.id, true) }, color = p.alert)
                 }
                 "paused" -> {
-                    TextAction("Resume", { Engine.core.downloadResume(d.id) })
-                    TextAction("Cancel", { Engine.core.downloadCancel(d.id, true) }, color = p.alert)
+                    TextAction("Lanjutkan", { Engine.core.downloadResume(d.id) })
+                    TextAction("Batal", { Engine.core.downloadCancel(d.id, true) }, color = p.alert)
                 }
                 "failed" -> {
-                    TextAction("Retry", { Engine.core.downloadResume(d.id) })
-                    TextAction("Remove", { Engine.core.downloadCancel(d.id, true); Engine.core.downloadRemove(d.id) }, color = p.alert)
+                    TextAction("Coba lagi", { Engine.core.downloadResume(d.id) })
+                    TextAction("Hapus", { Engine.core.downloadCancel(d.id, true); Engine.core.downloadRemove(d.id) }, color = p.alert)
                 }
                 "completed" -> {
-                    if (Downloads.isPlayable(d.destPath)) TextAction("Play", { Downloads.play(ctx, d) }) else TextAction("Open", { Downloads.open(ctx, d) })
-                    TextAction("Share", { Downloads.share(ctx, d) })
-                    TextAction("Save to Downloads", {
+                    if (Downloads.isPlayable(d.destPath)) TextAction("Putar", { Downloads.play(ctx, d) }) else TextAction("Buka", { Downloads.open(ctx, d) })
+                    TextAction("Bagikan", { Downloads.share(ctx, d) })
+                    TextAction("Simpan ke Downloads", {
                         val ok = Downloads.saveToDownloads(ctx, d)
-                        Toast.makeText(ctx, if (ok) "Saved to Downloads/Udyneos" else "Could not save the file", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, if (ok) "Disimpan ke Downloads/Udyneos" else "Berkas tidak bisa disimpan", Toast.LENGTH_SHORT).show()
                     })
-                    TextAction("Remove", { File(d.destPath).delete(); Engine.core.downloadRemove(d.id) }, color = p.alert)
+                    TextAction("Hapus", { File(d.destPath).delete(); Engine.core.downloadRemove(d.id) }, color = p.alert)
                 }
-                else -> TextAction("Remove", { Engine.core.downloadRemove(d.id) }, color = p.alert)
+                else -> TextAction("Hapus", { Engine.core.downloadRemove(d.id) }, color = p.alert)
             }
         }
     }

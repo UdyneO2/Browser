@@ -74,7 +74,7 @@ fun ExtensionsScreen(tabs: TabManager, back: () -> Unit, install: () -> Unit) {
             val r = Catalog.fetch(url.trim())
             ui.post {
                 loading = false
-                r.onSuccess { catalog = it }.onFailure { error = it.message ?: "Could not load the list" }
+                r.onSuccess { catalog = it }.onFailure { error = it.message ?: "Daftar tidak bisa dimuat" }
             }
         }.start()
     }
@@ -86,64 +86,64 @@ fun ExtensionsScreen(tabs: TabManager, back: () -> Unit, install: () -> Unit) {
             val r = Catalog.install(item)
             ui.post {
                 busyId = null
-                r.onSuccess { tabs.message = "Installed ${it.name}" }.onFailure { error = "Install failed: " + (it.message ?: "invalid file") }
+                r.onSuccess { tabs.message = "${it.name} terpasang" }.onFailure { error = "Pemasangan gagal: " + (it.message ?: "berkas tidak valid") }
             }
         }.start()
     }
 
     Column(Modifier.fillMaxSize().background(p.bg).systemBarsPadding()) {
-        ScreenHeader("Extensions", back) { TextAction("Install from file", install) }
+        ScreenHeader("Ekstensi", back) { TextAction("Pasang dari berkas", install) }
         LazyColumn(Modifier.fillMaxSize()) {
             item {
-                Hint("Experimental. Content scripts and part of the Chrome API work: storage, downloads, tabs and scripting. Changes apply to tabs opened afterwards.")
+                Hint("Masih eksperimen. Content script dan sebagian API Chrome berjalan: storage, downloads, tabs, dan scripting. Perubahan berlaku untuk tab yang dibuka setelahnya.")
             }
-            item { SectionTitle("Installed") }
+            item { SectionTitle("Terpasang") }
             if (Engine.extensions.items.isEmpty()) {
-                item { Text("Nothing installed yet.", style = Ty.body, color = p.dim, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
+                item { Text("Belum ada yang terpasang.", style = Ty.body, color = p.dim, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
             }
             items(Engine.extensions.items.toList(), key = { it.id }) { e ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(e.name, style = Ty.rowTitle, color = p.text)
-                            Text("Version ${e.version}", style = Ty.caption, color = p.dim)
+                            Text("Versi ${e.version}", style = Ty.caption, color = p.dim)
                         }
                         UdySwitch(e.enabled) { Engine.extensions.setEnabled(e.id, it) }
                     }
                     if (e.description.isNotBlank()) Text(e.description, style = Ty.body, color = p.dim, maxLines = 3, modifier = Modifier.padding(top = 4.dp))
                     SupportBlock(Assessment(e.support, e.reasons))
                     Row(Modifier.padding(top = 4.dp)) {
-                        if (e.popup != null && e.enabled) TextAction("Open popup", { tabs.popup = e; back() })
-                        TextAction("Remove", { Engine.extensions.remove(e.id) }, color = p.alert)
+                        if (e.popup != null && e.enabled) TextAction("Buka popup", { tabs.popup = e; back() })
+                        TextAction("Hapus", { Engine.extensions.remove(e.id) }, color = p.alert)
                     }
                 }
             }
 
-            item { SectionTitle("Available") }
-            item { Field("List address (https)", url, { url = it }, placeholder = "https://example.com/extensions.json") }
+            item { SectionTitle("Tersedia") }
+            item { Field("Alamat daftar (https)", url, { url = it }, placeholder = "https://example.com/extensions.json") }
             item {
                 Row(Modifier.padding(horizontal = 12.dp)) {
-                    TextAction(if (loading) "Loading…" else "Load list", { load() }, enabled = !loading && url.startsWith("https://"))
+                    TextAction(if (loading) "Memuat…" else "Muat daftar", { load() }, enabled = !loading && url.startsWith("https://"))
                 }
             }
             error?.let { msg -> item { Text(msg, style = Ty.caption, color = p.alert, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) } }
             val list = catalog
             if (list != null && list.isEmpty()) {
-                item { Text("The list is empty.", style = Ty.body, color = p.dim, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
+                item { Text("Daftar kosong.", style = Ty.body, color = p.dim, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
             }
             items(list ?: emptyList(), key = { it.id }) { c ->
                 val have = Engine.extensions.items.any { it.name == c.name }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
                     Text(c.name, style = Ty.rowTitle, color = p.text)
-                    if (c.version.isNotBlank()) Text("Version ${c.version}", style = Ty.caption, color = p.dim)
+                    if (c.version.isNotBlank()) Text("Versi ${c.version}", style = Ty.caption, color = p.dim)
                     if (c.description.isNotBlank()) Text(c.description, style = Ty.body, color = p.dim, maxLines = 3, modifier = Modifier.padding(top = 4.dp))
                     SupportBlock(c.assessment)
                     Row(Modifier.padding(top = 4.dp)) {
                         when {
-                            busyId == c.id -> Text("Installing…", style = Ty.label, color = p.dim, modifier = Modifier.padding(10.dp))
-                            have -> Text("Installed", style = Ty.label, color = p.dim, modifier = Modifier.padding(10.dp))
-                            c.assessment.support == Support.NONE -> TextAction("Install anyway", { installItem(c) }, color = p.dim, enabled = busyId == null)
-                            else -> TextAction("Install", { installItem(c) }, enabled = busyId == null)
+                            busyId == c.id -> Text("Memasang…", style = Ty.label, color = p.dim, modifier = Modifier.padding(10.dp))
+                            have -> Text("Terpasang", style = Ty.label, color = p.dim, modifier = Modifier.padding(10.dp))
+                            c.assessment.support == Support.NONE -> TextAction("Pasang saja", { installItem(c) }, color = p.dim, enabled = busyId == null)
+                            else -> TextAction("Pasang", { installItem(c) }, enabled = busyId == null)
                         }
                     }
                 }

@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.sp
 fun ScreenHeader(title: String, onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
     val p = LocalPalette.current
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 12.dp, top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconTap(G.Back, onBack, "Back")
+        IconTap(G.Back, onBack, "Kembali")
         Text(title, style = Ty.title, color = p.text, modifier = Modifier.weight(1f).padding(start = 4.dp))
         trailing()
     }
@@ -187,3 +187,33 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Mo
 
 fun formatTime(ms: Long): String =
     java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(ms))
+
+
+/** Asked when Back would close the app. [note] says what the person would lose or keep. */
+@Composable
+fun ExitDialog(note: String, onExit: () -> Unit, onStay: () -> Unit) {
+    val p = LocalPalette.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onStay,
+        containerColor = p.surface,
+        title = { Text("Keluar dari Udyneos?", style = Ty.heading, color = p.text) },
+        text = { Text(note, style = Ty.body, color = p.dim) },
+        confirmButton = { TextAction("Keluar", onExit, color = p.alert) },
+        dismissButton = { TextAction("Tetap di sini", onStay) },
+    )
+}
+
+
+/** Scales an animation length by the motion setting: smooth, fast, or none. */
+fun dur(ms: Int): Int = when (com.udyneos.browser.Engine.prefs.motion) {
+    0 -> ms
+    1 -> ms / 2
+    else -> 0
+}
+
+/** The spring used for movement that responds to a touch. */
+fun <T> udySpring(): androidx.compose.animation.core.FiniteAnimationSpec<T> = when (com.udyneos.browser.Engine.prefs.motion) {
+    0 -> androidx.compose.animation.core.spring(dampingRatio = 0.72f, stiffness = 380f)
+    1 -> androidx.compose.animation.core.tween(110)
+    else -> androidx.compose.animation.core.snap()
+}

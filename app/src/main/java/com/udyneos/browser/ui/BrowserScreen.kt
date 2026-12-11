@@ -1,5 +1,31 @@
 package com.udyneos.browser.ui
 
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.composed
+import androidx.compose.ui.draw.shadow
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.border
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -96,19 +122,55 @@ fun BrowserScreen(tabs: TabManager, go: (Screen) -> Unit) {
     Box(Modifier.fillMaxSize().background(p.bg)) {
         Column(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (tab != null) {
-                    key(tab.id) {
-                        AndroidView(
-                            factory = {
-                                (tab.web.parent as? ViewGroup)?.removeView(tab.web)
-                                tab.web
-                            },
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                AnimatedContent(
+                    targetState = tab?.id ?: -1,
+                    transitionSpec = {
+                        val from = tabs.tabs.indexOfFirst { it.id == initialState }
+                        val to = tabs.tabs.indexOfFirst { it.id == targetState }
+                        val dir = if (to >= from) 1 else -1
+                        val ms = dur(220)
+                        (slideInHorizontally(tween(ms)) { it * dir / 3 } + fadeIn(tween(ms))) togetherWith
+                            (slideOutHorizontally(tween(ms)) { -it * dir / 3 } + fadeOut(tween(ms)))
+                    },
+                    label = "tab",
+                ) { id ->
+                    val t = tabs.tabs.firstOrNull { it.id == id }
+                    Box(Modifier.fillMaxSize()) {
+                        if (t != null) {
+                            key(t.id) {
+                                AndroidView(
+                                    factory = {
+                                        (t.web.parent as? ViewGroup)?.removeView(t.web)
+                                        t.web
+                                    },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                            if (t.url.isEmpty()) NewTabPage(t)
+                            if (t.loading && t.progress in 1..99) {
+                                Box(Modifier.fillMaxWidth(t.progress / 100f).height(2.dp).background(p.alert))
+                            }
+                        }
                     }
-                    if (tab.url.isEmpty()) NewTabPage(tab)
-                    if (tab.loading && tab.progress in 1..99) {
-                        Box(Modifier.fillMaxWidth(tab.progress / 100f).height(2.dp).background(p.alert))
+                }
+                val mediaTab = tab
+                if (mediaTab != null && Engine.prefs.sniffMedia && mediaTab.media.isNotEmpty() && mediaTab.url.isNotEmpty()) {
+                    val n = mediaTab.media.size
+                    Row(
+                        Modifier.align(Alignment.BottomEnd).padding(12.dp).shadow(8.dp, RoundedCornerShape(22.dp))
+                            .clip(RoundedCornerShape(22.dp)).background(p.accent)
+                            .clickable {
+                                if (n == 1) {
+                                    tabs.requestDownload(mediaTab, mediaTab.media[0], mediaTab.web.settings.userAgentString, "", "", -1L)
+                                } else {
+                                    sheet = Sheet.Shield
+                                }
+                            }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Glyph(G.Download, p.onAccent, size = 18.dp)
+                        Text(if (n == 1) "Unduh media" else "Unduh media ($n)", style = Ty.label, color = p.onAccent, modifier = Modifier.padding(start = 8.dp))
                     }
                 }
             }
@@ -135,13 +197,13 @@ fun BrowserScreen(tabs: TabManager, go: (Screen) -> Unit) {
             AlertDialog(
                 onDismissRequest = { tabs.pendingDownload = null },
                 containerColor = p.surface,
-                title = { Text("Download ${d.fileName}?", style = Ty.heading, color = p.text) },
+                title = { Text("Unduh ${d.fileName}?", style = Ty.heading, color = p.text) },
                 text = {
                     val size = if (d.size > 0) Downloads.formatBytes(d.size) + " · " else ""
                     Text(size + hostOf(d.url), style = Ty.body, color = p.dim)
                 },
                 confirmButton = { TextAction("Download", { tabs.confirmDownload() }) },
-                dismissButton = { TextAction("Cancel", { tabs.pendingDownload = null }, color = p.dim) },
+                dismissButton = { TextAction("Batal", { tabs.pendingDownload = null }, color = p.dim) },
             )
         }
 
@@ -152,19 +214,19 @@ fun BrowserScreen(tabs: TabManager, go: (Screen) -> Unit) {
                 title = { UrlText(l.url, maxLines = 2) },
                 text = {
                     Column {
-                        TextAction("Open in new tab", { tabs.newTab(l.url); tabs.linkMenu = null })
-                        if (tabs.privateSupported) TextAction("Open in new private tab", { tabs.newTab(l.url, true); tabs.linkMenu = null })
-                        TextAction("Copy link", {
+                        TextAction("Buka di tab baru", { tabs.newTab(l.url); tabs.linkMenu = null })
+                        if (tabs.privateSupported) TextAction("Buka di tab privat baru", { tabs.newTab(l.url, true); tabs.linkMenu = null })
+                        TextAction("Salin tautan", {
                             (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", l.url))
                             tabs.linkMenu = null
                         })
-                        if (l.isImage) TextAction("Download image", {
+                        if (l.isImage) TextAction("Unduh gambar", {
                             tabs.pendingDownload = com.udyneos.browser.PendingDownload(l.url, "", Engine.core.fileNameFromUrl(l.url, ""), -1, tab?.url ?: "")
                             tabs.linkMenu = null
                         })
                     }
                 },
-                confirmButton = { TextAction("Close", { tabs.linkMenu = null }, color = p.dim) },
+                confirmButton = { TextAction("Tutup", { tabs.linkMenu = null }, color = p.dim) },
             )
         }
 
@@ -233,7 +295,15 @@ private fun AddressBar(tab: Tab?, tabs: TabManager, onShield: () -> Unit, onMenu
     val collapsed = tab?.barCollapsed == true && !editing && tab?.url?.isNotEmpty() == true
     val ctx = androidx.compose.ui.platform.LocalContext.current
 
-    Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(p.surface).animateContentSize()) {
+    val side by animateDpAsState(if (collapsed) 72.dp else 12.dp, udySpring(), label = "dock")
+    val dock = RoundedCornerShape(26.dp)
+    Column(
+        Modifier.padding(horizontal = side, vertical = 8.dp)
+            .swipeToSwitch { d -> tabs.switchBy(d) }
+            .shadow(10.dp, dock, clip = false)
+            .clip(dock).background(p.surface.copy(alpha = 0.96f)).border(1.dp, p.rule, dock)
+            .animateContentSize(udySpring()),
+    ) {
         if (collapsed) {
             Row(Modifier.height(40.dp).fillMaxWidth().clickable { tab?.barCollapsed = false }, verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(4.dp).fillMaxHeight().background(rail))
@@ -244,7 +314,7 @@ private fun AddressBar(tab: Tab?, tabs: TabManager, onShield: () -> Unit, onMenu
         } else {
         Row(Modifier.height(52.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(4.dp).fillMaxHeight().background(rail))
-            Box(Modifier.size(48.dp).clickable(onClickLabel = "Page protection", onClick = onShield), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(48.dp).clickable(onClickLabel = "Perlindungan halaman", onClick = onShield), contentAlignment = Alignment.Center) {
                 val n = tab?.blocked?.size ?: 0
                 Glyph(G.Shield, if (n > 0) p.alert else p.dim)
                 if (n > 0) Text(if (n > 99) "99" else n.toString(), style = Ty.caption.copy(fontSize = 10.sp), color = p.alert)
@@ -276,7 +346,7 @@ private fun AddressBar(tab: Tab?, tabs: TabManager, onShield: () -> Unit, onMenu
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         if (tab == null || tab.url.isEmpty()) {
-                            Text("Search or enter address", style = Ty.body, color = p.dim)
+                            Text("Cari atau ketik alamat", style = Ty.body, color = p.dim)
                         } else {
                             UrlText(tab.url)
                         }
@@ -284,20 +354,20 @@ private fun AddressBar(tab: Tab?, tabs: TabManager, onShield: () -> Unit, onMenu
                 }
             }
             if (tab != null && tab.url.isNotEmpty()) {
-                IconTap(if (tab.loading) G.Stop else G.Reload, { if (tab.loading) tab.web.stopLoading() else tab.web.reload() }, if (tab.loading) "Stop" else "Reload", tint = p.dim)
+                IconTap(if (tab.loading) G.Stop else G.Reload, { if (tab.loading) tab.web.stopLoading() else tab.web.reload() }, if (tab.loading) "Berhenti" else "Muat ulang", tint = p.dim)
             }
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
-            IconTap(G.Back, { tab?.web?.goBack() }, "Back", enabled = tab?.canGoBack == true)
-            IconTap(G.Forward, { tab?.web?.goForward() }, "Forward", enabled = tab?.canGoForward == true)
+            IconTap(G.Back, { tab?.web?.goBack() }, "Kembali", enabled = tab?.canGoBack == true)
+            IconTap(G.Forward, { tab?.web?.goForward() }, "Maju", enabled = tab?.canGoForward == true)
             IconTap(G.Share, {
                 val u = tab?.url ?: ""
                 if (u.startsWith("http")) {
                     ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, u), null))
                 }
-            }, "Share", enabled = tab?.url?.startsWith("http") == true)
+            }, "Bagikan", enabled = tab?.url?.startsWith("http") == true)
             IconTap(G.Menu, onMenu, "Menu")
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Tabs", onClick = onTabs), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Tab", onClick = onTabs), contentAlignment = Alignment.Center) {
                 Glyph(G.Tabs, p.text)
                 Text(tabs.tabs.size.toString(), style = Ty.caption.copy(fontSize = 11.sp), color = p.text, modifier = Modifier.padding(top = 2.dp))
             }
@@ -320,9 +390,13 @@ private fun NewTabPage(tab: Tab) {
             "https://github.com/" to "GitHub",
         )
     }
-    Column(Modifier.fillMaxSize().background(p.bg).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp)) {
-        Text("New tab", style = Ty.title, color = p.text)
-        Text(if (marks.isEmpty()) "Start here, or type in the bar below." else "Your bookmarks", style = Ty.body, color = p.dim, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
+    Column(
+        Modifier.fillMaxSize()
+            .background(Brush.verticalGradient(listOf(p.accent.copy(alpha = 0.12f), p.bg), endY = 900f))
+            .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
+    ) {
+        Text("Tab baru", style = Ty.title, color = p.text)
+        Text(if (marks.isEmpty()) "Mulai dari sini, atau ketik di bilah bawah." else "Bookmark Anda", style = Ty.body, color = p.dim, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
         tiles.chunked(4).forEach { row ->
             Row(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
                 row.forEach { (url, name) ->
@@ -337,9 +411,21 @@ private fun NewTabPage(tab: Tab) {
                 repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        Text("Stopped before loading", style = Ty.heading, color = p.text, modifier = Modifier.padding(top = 20.dp))
+        Column(
+            Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).border(1.dp, p.rule, RoundedCornerShape(20.dp)).padding(16.dp),
+        ) {
+            Text("Laporan privasi", style = Ty.heading, color = p.text)
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                Box(Modifier.width(4.dp).height(28.dp).background(p.safe))
+                Text(
+                    if (Engine.blockedTotal == 0) "Belum ada yang diblokir di sesi ini." else "${Engine.blockedTotal} permintaan dihentikan di sesi ini.",
+                    style = Ty.body, color = p.text, modifier = Modifier.padding(start = 12.dp),
+                )
+            }
+        }
+        Text("Dihentikan sebelum dimuat", style = Ty.heading, color = p.text, modifier = Modifier.padding(top = 20.dp))
         if (Engine.recentBlocked.isEmpty()) {
-            Text("Nothing yet. Hosts that ads and trackers use will be listed here.", style = Ty.body, color = p.dim, modifier = Modifier.padding(top = 4.dp))
+            Text("Belum ada. Host yang dipakai iklan dan pelacak akan tampil di sini.", style = Ty.body, color = p.dim, modifier = Modifier.padding(top = 4.dp))
         } else {
             Engine.recentBlocked.forEach { h ->
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -356,17 +442,26 @@ private fun NewTabPage(tab: Tab) {
 @Composable
 private fun SheetFrame(onClose: () -> Unit, content: @Composable () -> Unit) {
     val p = LocalPalette.current
+    val shown = remember { MutableTransitionState(false).apply { targetState = true } }
     Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
-        )
-        Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = 560.dp)
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(p.surface)
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
-                .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
-        ) { content() }
+        AnimatedVisibility(visibleState = shown, enter = fadeIn(tween(dur(180)))) {
+            Box(
+                Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
+            )
+        }
+        AnimatedVisibility(
+            visibleState = shown,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically(udySpring()) { it },
+        ) {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 560.dp)
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(p.surface)
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { }
+                    .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(vertical = 12.dp),
+            ) { content() }
+        }
     }
 }
 
@@ -376,18 +471,18 @@ private fun ShieldSheet(tab: Tab, onClose: () -> Unit) {
     val ctx = LocalContext.current
     var on by remember { mutableStateOf(Engine.prefs.adblock) }
     SheetFrame(onClose) {
-        Text(hostOf(tab.url).ifEmpty { "No page loaded" }, style = Ty.title, color = p.text, modifier = Modifier.padding(horizontal = 20.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(hostOf(tab.url).ifEmpty { "Belum ada halaman" }, style = Ty.title, color = p.text, modifier = Modifier.padding(horizontal = 20.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         val (msg, col) = when (tab.sec) {
-            Sec.SECURE -> "Encrypted connection (HTTPS)" to p.safe
-            Sec.INSECURE -> "Not encrypted. Others on this network can read this page." to p.alert
-            Sec.BROKEN -> "The site's certificate could not be verified." to p.alert
-            Sec.NONE -> "Nothing to check on this page." to p.dim
+            Sec.SECURE -> "Koneksi terenkripsi (HTTPS)" to p.safe
+            Sec.INSECURE -> "Tidak terenkripsi. Orang lain di jaringan ini bisa membaca halaman ini." to p.alert
+            Sec.BROKEN -> "Sertifikat situs tidak bisa diverifikasi." to p.alert
+            Sec.NONE -> "Tidak ada yang perlu diperiksa di halaman ini." to p.dim
         }
         Row(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(4.dp).height(20.dp).background(col))
             Text(msg, style = Ty.body, color = col, modifier = Modifier.padding(start = 12.dp))
         }
-        SettingRow("Block ads and trackers", if (on) "On for all sites" else "Off for all sites") {
+        SettingRow("Blokir iklan dan pelacak", if (on) "Aktif untuk semua situs" else "Mati untuk semua situs") {
             UdySwitch(on) {
                 on = it
                 Engine.prefs.adblock = it
@@ -398,7 +493,7 @@ private fun ShieldSheet(tab: Tab, onClose: () -> Unit) {
         val host = hostOf(tab.url)
         if (on && host.isNotEmpty()) {
             var siteOn by remember(host) { mutableStateOf(!Engine.prefs.isSiteAllowed(host)) }
-            SettingRow("Block on this site", if (siteOn) "Blocking is on for $host" else "$host is allowed to show ads and trackers") {
+            SettingRow("Blokir di situs ini", if (siteOn) "Pemblokiran aktif untuk $host" else "$host boleh menampilkan iklan dan pelacak") {
                 UdySwitch(siteOn) {
                     siteOn = it
                     Engine.prefs.setSiteAllowed(host, !it)
@@ -407,9 +502,9 @@ private fun ShieldSheet(tab: Tab, onClose: () -> Unit) {
             }
         }
         val counts = tab.blocked.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }
-        Text("Stopped on this page (${tab.blocked.size})", style = Ty.heading, color = p.text, modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
+        Text("Dihentikan di halaman ini (${tab.blocked.size})", style = Ty.heading, color = p.text, modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
         if (counts.isEmpty()) {
-            Hint("Nothing was blocked here.")
+            Hint("Tidak ada yang diblokir di sini.")
         } else {
             counts.take(8).forEach { (h, n) ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp)) {
@@ -419,22 +514,22 @@ private fun ShieldSheet(tab: Tab, onClose: () -> Unit) {
             }
         }
         if (tab.media.isNotEmpty()) {
-            Text("Media on this page (${tab.media.size})", style = Ty.heading, color = p.text, modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
+            Text("Media di halaman ini (${tab.media.size})", style = Ty.heading, color = p.text, modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp))
             tab.media.forEach { m ->
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
                     Text(Engine.core.fileNameFromUrl(m, ""), style = Ty.bodyStrong, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(hostOf(m), style = Ty.caption, color = p.dim)
                     Row {
-                        TextAction("Play", {
+                        TextAction("Putar", {
                             ctx.startActivity(Intent(ctx, PlayerActivity::class.java).setData(Uri.parse(m)))
                             onClose()
                         })
                         TextAction("Download", {
                             try {
                                 Downloads.start(ctx, m, Engine.core.fileNameFromUrl(m, ""), "", tab.url)
-                                Toast.makeText(ctx, "Download started", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, "Unduhan dimulai", Toast.LENGTH_SHORT).show()
                             } catch (e: Exception) {
-                                Toast.makeText(ctx, e.message ?: "Could not start the download", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(ctx, e.message ?: "Unduhan tidak bisa dimulai", Toast.LENGTH_SHORT).show()
                             }
                             onClose()
                         })
@@ -465,23 +560,23 @@ private fun MenuSheet(tabs: TabManager, go: (Screen) -> Unit, onClose: () -> Uni
         }
     }
     SheetFrame(onClose) {
-        Item(G.Plus, "New tab") { tabs.newTab() }
-        if (tabs.privateSupported) Item(G.Mask, "New private tab", "Separate cookies and history, deleted when closed") { tabs.newTab(null, true) }
+        Item(G.Plus, "Tab baru") { tabs.newTab() }
+        if (tabs.privateSupported) Item(G.Mask, "Tab privat baru", "Cookie dan riwayat terpisah, dihapus saat ditutup") { tabs.newTab(null, true) }
         if (tab != null && tab.url.startsWith("http")) {
-            Item(if (marked) G.StarFilled else G.Star, if (marked) "Remove bookmark" else "Bookmark this page") { Engine.store.toggleBookmark(tab.url, tab.title) }
-            Item(G.Search, "Find in page") { onFind() }
-            Item(G.Share, "Share link") {
+            Item(if (marked) G.StarFilled else G.Star, if (marked) "Hapus bookmark" else "Bookmark halaman ini") { Engine.store.toggleBookmark(tab.url, tab.title) }
+            Item(G.Search, "Cari di halaman") { onFind() }
+            Item(G.Share, "Bagikan tautan") {
                 ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, tab.url), null))
             }
         }
         val active = Engine.core.downloadList().count { it.status == "running" || it.status == "queued" }
-        Item(G.Download, "Downloads", if (active > 0) "$active in progress" else null) { go(Screen.Downloads) }
-        Item(G.Book, "Bookmarks and history") { go(Screen.Library) }
-        Item(G.Puzzle, "Extensions") { go(Screen.Extensions) }
+        Item(G.Download, "Unduhan", if (active > 0) "$active berjalan" else null) { go(Screen.Downloads) }
+        Item(G.Book, "Bookmark dan riwayat") { go(Screen.Library) }
+        Item(G.Puzzle, "Ekstensi") { go(Screen.Extensions) }
         Engine.extensions.items.filter { it.enabled && it.popup != null }.forEach { e ->
-            Item(G.Puzzle, e.name, "Open extension popup") { tabs.popup = e }
+            Item(G.Puzzle, e.name, "Buka popup ekstensi") { tabs.popup = e }
         }
-        Item(G.Gear, "Settings") { go(Screen.Settings) }
+        Item(G.Gear, "Pengaturan") { go(Screen.Settings) }
     }
 }
 
@@ -494,7 +589,7 @@ private fun FindBar(tab: Tab, onDone: () -> Unit) {
     Column(Modifier.padding(horizontal = 8.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(p.surface)) {
         Row(Modifier.height(52.dp).fillMaxWidth().padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
-                if (q.isEmpty()) Text("Find in page", style = Ty.body, color = p.dim)
+                if (q.isEmpty()) Text("Cari di halaman", style = Ty.body, color = p.dim)
                 BasicTextField(
                     value = q,
                     onValueChange = {
@@ -510,11 +605,31 @@ private fun FindBar(tab: Tab, onDone: () -> Unit) {
                 )
             }
             if (q.isNotEmpty()) {
-                Text(if (tab.findCount == 0) "No results" else "${tab.findIndex + 1} of ${tab.findCount}", style = Ty.caption, color = p.dim)
+                Text(if (tab.findCount == 0) "Tidak ada hasil" else "${tab.findIndex + 1} dari ${tab.findCount}", style = Ty.caption, color = p.dim)
             }
-            IconTap(G.Up, { tab.findNext(false) }, "Previous result", enabled = tab.findCount > 0)
-            IconTap(G.Down, { tab.findNext(true) }, "Next result", enabled = tab.findCount > 0)
-            TextAction("Done", onDone)
+            IconTap(G.Up, { tab.findNext(false) }, "Hasil sebelumnya", enabled = tab.findCount > 0)
+            IconTap(G.Down, { tab.findNext(true) }, "Hasil berikutnya", enabled = tab.findCount > 0)
+            TextAction("Selesai", onDone)
         }
+    }
+}
+
+
+/** Horizontal swipe on the bar moves to the neighbouring tab, as in Safari. */
+private fun Modifier.swipeToSwitch(onSwitch: (Int) -> Unit): Modifier = composed {
+    val scope = rememberCoroutineScope()
+    val latest by rememberUpdatedState(onSwitch)
+    val threshold = with(LocalDensity.current) { 72.dp.toPx() }
+    var dx by remember { mutableFloatStateOf(0f) }
+    this.graphicsLayer { translationX = dx * 0.4f }.pointerInput(Unit) {
+        detectHorizontalDragGestures(
+            onDragEnd = {
+                val d = dx
+                if (d <= -threshold) latest(1) else if (d >= threshold) latest(-1)
+                scope.launch { animate(d, 0f, animationSpec = udySpring()) { v, _ -> dx = v } }
+            },
+            onDragCancel = { scope.launch { animate(dx, 0f, animationSpec = udySpring()) { v, _ -> dx = v } } },
+            onHorizontalDrag = { _, amount -> dx += amount },
+        )
     }
 }

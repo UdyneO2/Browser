@@ -2,6 +2,9 @@ package com.udyneos.browser
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 
 class Prefs(ctx: Context) {
     private val sp: SharedPreferences = ctx.getSharedPreferences("udyneos", Context.MODE_PRIVATE)
@@ -9,6 +12,32 @@ class Prefs(ctx: Context) {
     var adblock: Boolean
         get() = sp.getBoolean("adblock", true)
         set(v) = sp.edit().putBoolean("adblock", v).apply()
+
+    /** 0 follows the system, 1 light, 2 dark. */
+    var theme by mutableIntStateOf(sp.getInt("theme", 0))
+        private set
+
+    fun setTheme(v: Int) {
+        theme = v
+        sp.edit().putInt("theme", v).apply()
+    }
+
+    /** 0 smooth, 1 fast, 2 none. */
+    var motion by mutableIntStateOf(sp.getInt("motion", 0))
+        private set
+
+    fun setMotion(v: Int) {
+        motion = v
+        sp.edit().putInt("motion", v).apply()
+    }
+
+    var sniffMedia: Boolean
+        get() = sp.getBoolean("sniff_media", false)
+        set(v) = sp.edit().putBoolean("sniff_media", v).apply()
+
+    var confirmExit: Boolean
+        get() = sp.getBoolean("confirm_exit", true)
+        set(v) = sp.edit().putBoolean("confirm_exit", v).apply()
 
     var httpsOnly: Boolean
         get() = sp.getBoolean("https_only", true)

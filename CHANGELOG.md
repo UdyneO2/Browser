@@ -2,6 +2,21 @@
 
 Each update gets its own version number: 0.1.1, 0.1.2 and so on. 0.2 is planned in [plan.md](plan.md).
 
+## 0.1.3
+
+- All app text is now Indonesian. Strings live in the Kotlin files for now, so a second language will need a move to string resources first.
+- Long-press menu for links and images only opens for http and https addresses. Before, links such as `javascript:void(0)` or `#` on a site's own menus opened our dialog with a useless "open in new tab", and the long press was passed on to the page as well. Now the dialog replaces the page's handling only when it is shown. This is my reading of "the menu that appears on some sites". If you meant a different menu, tell me which site and what it looks like.
+
+## 0.1.2
+
+- Screens move with short animations: the page zooms into the tab grid, other screens slide in from the right. Sheets rise from the bottom and tabs slide sideways when you switch.
+- Swipe left or right on the address bar to move between tabs.
+- Back at the end of the history asks before closing the app. The prompt mentions running downloads and private tabs. It can be turned off in Settings.
+- The address bar is now a floating rounded bar that narrows while you scroll.
+- The start page has a soft gradient and a privacy report with the number of requests stopped in the session.
+- Optional download button over pages that contain video or audio. It is off by default and can be turned on in Settings.
+- Settings has a theme choice (system, light, dark) and an animation speed choice (smooth, fast, none).
+
 ## 0.1.1
 
 - The extension list shows whether each extension is supported, partly supported or not supported, with the reason. Rules are in `Support.kt` and checked by `tools/SupportCheck.kt`.

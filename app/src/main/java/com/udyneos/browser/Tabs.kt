@@ -109,13 +109,21 @@ class Tab(val id: Int, val isPrivate: Boolean, private val mgr: TabManager) {
         w.setOnLongClickListener {
             val r = w.hitTestResult
             val extra = r.extra
+            // Many sites put javascript: or # links on their own menus. Those get no menu from us,
+            // so the page's own long-press and text selection keep working.
+            val web = extra != null && (extra.startsWith("http://") || extra.startsWith("https://"))
+            if (!web) return@setOnLongClickListener false
             when (r.type) {
-                WebView.HitTestResult.SRC_ANCHOR_TYPE, WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE ->
-                    if (extra != null) mgr.linkMenu = LinkTarget(extra, r.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE)
-                WebView.HitTestResult.IMAGE_TYPE ->
-                    if (extra != null) mgr.linkMenu = LinkTarget(extra, true)
+                WebView.HitTestResult.SRC_ANCHOR_TYPE, WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE -> {
+                    mgr.linkMenu = LinkTarget(extra!!, r.type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE)
+                    true
+                }
+                WebView.HitTestResult.IMAGE_TYPE -> {
+                    mgr.linkMenu = LinkTarget(extra!!, true)
+                    true
+                }
+                else -> false
             }
-            false
         }
         Engine.extensions.attach(w)
     }
@@ -317,13 +325,13 @@ p{margin:0 0 14px;max-width:34em}.u{color:$dim;word-break:break-all;font-size:14
             val original = upgraded[failing]
             if (original != null) {
                 errorPage(
-                    view, failing, "This site does not support a secure connection",
-                    "Udyneos tried the encrypted version first, and it did not respond. Opening the unencrypted version lets others on the network read and change what you see.",
-                    "Open without encryption", original,
+                    view, failing, "Situs ini tidak mendukung koneksi aman",
+                    "Udyneos mencoba versi terenkripsi lebih dulu, tetapi tidak ada jawaban. Jika dibuka tanpa enkripsi, orang lain di jaringan bisa membaca dan mengubah isi halaman.",
+                    "Buka tanpa enkripsi", original,
                 )
                 upgraded.remove(failing)
             } else {
-                errorPage(view, failing, "Page could not be loaded", error.description?.toString() ?: "The connection failed.")
+                errorPage(view, failing, "Halaman tidak bisa dimuat", error.description?.toString() ?: "Koneksi gagal.")
             }
         }
 
@@ -331,8 +339,8 @@ p{margin:0 0 14px;max-width:34em}.u{color:$dim;word-break:break-all;font-size:14
             handler.cancel()
             sec = Sec.BROKEN
             errorPage(
-                view, error.url ?: "", "The connection is not private",
-                "The site's certificate could not be verified, so Udyneos stopped loading it. Nothing was sent to the site.",
+                view, error.url ?: "", "Koneksi tidak privat",
+                "Sertifikat situs tidak bisa diverifikasi, jadi Udyneos berhenti memuatnya. Tidak ada data yang dikirim ke situs.",
             )
         }
     }
@@ -422,6 +430,16 @@ class TabManager(val activity: ComponentActivity) : ExtHost {
         current?.ensureLoaded()
     }
 
+    /** Moves to the neighbouring tab. Returns false at either end of the list. */
+    fun switchBy(delta: Int): Boolean {
+        val i = tabs.indexOfFirst { it.id == currentId }
+        val j = i + delta
+        if (i < 0 || j !in tabs.indices) return false
+        current?.captureThumb()
+        select(tabs[j].id)
+        return true
+    }
+
     fun select(id: Int) {
         setCurrent(id)
         saveSession()
@@ -494,7 +512,7 @@ class TabManager(val activity: ComponentActivity) : ExtHost {
 
     fun requestDownload(tab: Tab, url: String, ua: String, cd: String, mime: String, len: Long) {
         if (!url.startsWith("http")) {
-            message = "This kind of download is not supported yet"
+            message = "Jenis unduhan ini belum didukung"
             return
         }
         val name = Engine.core.fileNameFromUrl(url, cd)
@@ -506,9 +524,9 @@ class TabManager(val activity: ComponentActivity) : ExtHost {
         pendingDownload = null
         try {
             Downloads.start(activity, p.url, p.fileName, p.userAgent, p.referer)
-            message = "Download started"
+            message = "Unduhan dimulai"
         } catch (e: Exception) {
-            message = e.message ?: "Could not start the download"
+            message = e.message ?: "Unduhan tidak bisa dimulai"
         }
     }
 

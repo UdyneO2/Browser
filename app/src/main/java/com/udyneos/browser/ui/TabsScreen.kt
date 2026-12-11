@@ -49,7 +49,7 @@ fun TabsScreen(tabs: TabManager, back: () -> Unit) {
                     t.isPrivate -> p.alert
                     else -> p.rule
                 }
-                Column(Modifier.clickable { tabs.select(t.id); back() }) {
+                Column(Modifier.animateItem().clickable { tabs.select(t.id); back() }) {
                     Box(
                         Modifier.fillMaxWidth().aspectRatio(0.78f).clip(RoundedCornerShape(14.dp))
                             .background(p.surface).border(if (current) 2.dp else 1.dp, edge, RoundedCornerShape(14.dp)),
@@ -67,14 +67,14 @@ fun TabsScreen(tabs: TabManager, back: () -> Unit) {
                         }
                         Box(
                             Modifier.align(Alignment.TopEnd).padding(6.dp).size(32.dp).clip(RoundedCornerShape(16.dp))
-                                .background(p.bg.copy(alpha = 0.85f)).clickable(onClickLabel = "Close tab") { tabs.close(t.id) },
+                                .background(p.bg.copy(alpha = 0.85f)).clickable(onClickLabel = "Tutup tab") { tabs.close(t.id) },
                             contentAlignment = Alignment.Center,
                         ) { Glyph(G.Close, p.text, size = 16.dp) }
                     }
                     Row(Modifier.padding(top = 6.dp, start = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (t.isPrivate) Text("Private · ", style = Ty.caption, color = p.alert)
+                        if (t.isPrivate) Text("Privat · ", style = Ty.caption, color = p.alert)
                         Text(
-                            t.title.ifBlank { if (t.url.isEmpty()) "New tab" else hostOf(t.url) },
+                            t.title.ifBlank { if (t.url.isEmpty()) "Tab baru" else hostOf(t.url) },
                             style = Ty.label, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -85,12 +85,12 @@ fun TabsScreen(tabs: TabManager, back: () -> Unit) {
             Modifier.fillMaxWidth().background(p.surface).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextAction("New tab", { tabs.newTab(); back() })
-            if (tabs.privateSupported) TextAction("Private", { tabs.newTab(null, true); back() })
+            TextAction("Tab baru", { tabs.newTab(); back() })
+            if (tabs.privateSupported) TextAction("Privat", { tabs.newTab(null, true); back() })
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Text("${tabs.tabs.size} tabs", style = Ty.label, color = p.dim)
+                Text("${tabs.tabs.size} tab", style = Ty.label, color = p.dim)
             }
-            TextAction("Done", back)
+            TextAction("Selesai", back)
         }
     }
 }
