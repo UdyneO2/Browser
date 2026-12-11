@@ -1,4 +1,4 @@
-package com.udyneos.browser.ui
+package com.udyneos.browserm.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,9 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.udyneos.browser.Engine
-import com.udyneos.browser.Entry
-import com.udyneos.browser.TabManager
+import com.udyneos.browserm.Engine
+import com.udyneos.browserm.Entry
+import com.udyneos.browserm.TabManager
 
 @Composable
 fun LibraryScreen(tabs: TabManager, back: () -> Unit) {

@@ -1,4 +1,4 @@
-package com.udyneos.browser
+package com.udyneos.browserm
 
 import android.app.PictureInPictureParams
 import android.os.Bundle

@@ -1,4 +1,4 @@
-package com.udyneos.browser.ui
+package com.udyneos.browserm.ui
 
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
@@ -35,8 +35,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.udyneos.browser.Downloads
-import com.udyneos.browser.Engine
+import com.udyneos.browserm.Downloads
+import com.udyneos.browserm.Engine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -165,7 +165,7 @@ private fun DownloadItem(d: DownloadInfo) {
                     TextAction("Bagikan", { Downloads.share(ctx, d) })
                     TextAction("Simpan ke Downloads", {
                         val ok = Downloads.saveToDownloads(ctx, d)
-                        Toast.makeText(ctx, if (ok) "Disimpan ke Downloads/Udyneos" else "Berkas tidak bisa disimpan", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, if (ok) "Disimpan ke Downloads/Browserm" else "Berkas tidak bisa disimpan", Toast.LENGTH_SHORT).show()
                     })
                     TextAction("Hapus", { File(d.destPath).delete(); Engine.core.downloadRemove(d.id) }, color = p.alert)
                 }

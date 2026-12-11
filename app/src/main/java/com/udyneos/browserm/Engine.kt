@@ -1,4 +1,4 @@
-package com.udyneos.browser
+package com.udyneos.browserm
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue

@@ -53,7 +53,7 @@ jobs:
             echo "Using the keystore from the KEYSTORE_BASE64 secret (set UDY_KS_PASS / UDY_KS_ALIAS if they differ from the defaults)"
           else
             keytool -genkeypair -keystore app/beta.keystore -storepass android -keypass android \
-              -alias beta -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Udyneos Beta"
+              -alias beta -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Browserm Beta"
             echo "Generated a throwaway key. Each CI run gets a new one, so builds cannot update each other."
           fi
 
@@ -72,11 +72,11 @@ jobs:
       - name: Name the APK
         run: |
           VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
-          cp app/build/outputs/apk/release/app-release.apk "udyneos-browser-$VERSION.apk"
-          echo "APK_NAME=udyneos-browser-$VERSION.apk" >> "$GITHUB_ENV"
-          ls -la "udyneos-browser-$VERSION.apk"
+          cp app/build/outputs/apk/release/app-release.apk "browserm-$VERSION.apk"
+          echo "APK_NAME=browserm-$VERSION.apk" >> "$GITHUB_ENV"
+          ls -la "browserm-$VERSION.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: udyneos-browser
+          name: browserm
           path: ${{ env.APK_NAME }}

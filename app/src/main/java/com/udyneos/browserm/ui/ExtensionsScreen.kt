@@ -1,4 +1,4 @@
-package com.udyneos.browser.ui
+package com.udyneos.browserm.ui
 
 import android.os.Handler
 import android.os.Looper
@@ -24,13 +24,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.udyneos.browser.Assessment
-import com.udyneos.browser.Catalog
-import com.udyneos.browser.CatalogItem
-import com.udyneos.browser.Engine
-import com.udyneos.browser.Support
-import com.udyneos.browser.TabManager
-import com.udyneos.browser.supportLabel
+import com.udyneos.browserm.Assessment
+import com.udyneos.browserm.Catalog
+import com.udyneos.browserm.CatalogItem
+import com.udyneos.browserm.Engine
+import com.udyneos.browserm.Support
+import com.udyneos.browserm.TabManager
+import com.udyneos.browserm.supportLabel
 
 @Composable
 private fun supportColor(s: Support): Color {

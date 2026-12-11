@@ -1,4 +1,4 @@
-package com.udyneos.browser.ui
+package com.udyneos.browserm.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,7 +28,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.udyneos.browser.TabManager
+import com.udyneos.browserm.TabManager
 
 /** Tab overview: two columns of page cards, actions in a bottom bar. */
 @Composable

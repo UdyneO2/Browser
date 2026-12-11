@@ -1,4 +1,4 @@
-! Udyneos built-in starter list (EasyList syntax). Update to the full EasyList/EasyPrivacy in Settings.
+! Browserm built-in starter list (EasyList syntax). Update to the full EasyList/EasyPrivacy in Settings.
 ||doubleclick.net^
 ||googlesyndication.com^
 ||googleadservices.com^

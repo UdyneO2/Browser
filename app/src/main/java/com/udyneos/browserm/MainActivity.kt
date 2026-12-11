@@ -1,4 +1,4 @@
-package com.udyneos.browser
+package com.udyneos.browserm
 
 import android.Manifest
 import android.content.Intent
@@ -24,14 +24,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
-import com.udyneos.browser.ui.BrowserScreen
-import com.udyneos.browser.ui.DownloadsScreen
-import com.udyneos.browser.ui.ExitDialog
-import com.udyneos.browser.ui.ExtensionsScreen
-import com.udyneos.browser.ui.LibraryScreen
-import com.udyneos.browser.ui.SettingsScreen
-import com.udyneos.browser.ui.TabsScreen
-import com.udyneos.browser.ui.UdyTheme
+import com.udyneos.browserm.ui.BrowserScreen
+import com.udyneos.browserm.ui.DownloadsScreen
+import com.udyneos.browserm.ui.ExitDialog
+import com.udyneos.browserm.ui.ExtensionsScreen
+import com.udyneos.browserm.ui.LibraryScreen
+import com.udyneos.browserm.ui.SettingsScreen
+import com.udyneos.browserm.ui.TabsScreen
+import com.udyneos.browserm.ui.UdyTheme
 
 enum class Screen { Browser, Tabs, Downloads, Library, Settings, Extensions }
 
@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
         AnimatedContent(
             targetState = screen,
             transitionSpec = {
-                val ms = com.udyneos.browser.ui.dur(240)
+                val ms = com.udyneos.browserm.ui.dur(240)
                 if (initialState == Screen.Tabs || targetState == Screen.Tabs) {
                     // Tab overview: the page zooms out into the grid and back.
                     val opening = targetState == Screen.Tabs

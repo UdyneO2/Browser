@@ -5,6 +5,6 @@
 -dontwarn java.awt.**
 -dontwarn com.sun.jna.**
 # JavaScript bridge methods must keep their names.
--keepclassmembers class com.udyneos.browser.** {
+-keepclassmembers class com.udyneos.browserm.** {
     @android.webkit.JavascriptInterface <methods>;
 }

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "udyneos-browser"
+rootProject.name = "browserm"
 include(":app")

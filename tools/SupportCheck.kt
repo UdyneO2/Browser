@@ -1,4 +1,4 @@
-import com.udyneos.browser.*
+import com.udyneos.browserm.*
 
 fun check(name: String, ok: Boolean) { println((if (ok) "ok   " else "FAIL ") + name); if (!ok) System.exit(1) }
 

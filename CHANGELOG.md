@@ -2,6 +2,12 @@
 
 Each update gets its own version number: 0.1.1, 0.1.2 and so on. 0.2 is planned in [plan.md](plan.md).
 
+## 0.1.5
+
+- The app is now Browserm, package `com.udyneos.browserm`. The Kotlin sources moved to `app/src/main/java/com/udyneos/browserm`. The Rust crate and the UniFFI package keep the name `udyneos_core`, since users never see them. Saved files go to `Downloads/Browserm`.
+- New launcher icon in glass style, with a light and a dark version (`drawable` and `drawable-night`) and a single-colour layer for themed icons on Android 13 and later. Whether the launcher switches between light and dark depends on the launcher.
+- The package name changed, so Android treats this as a different app. Data from 0.1.x does not carry over, and the old app stays installed next to it.
+
 ## 0.1.4
 
 - Fixed the build error from CI: the theme and motion setters in `Prefs.kt` had the same JVM signature as the generated property setters. They are now `chooseTheme` and `chooseMotion`.

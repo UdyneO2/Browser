@@ -1,4 +1,4 @@
-package com.udyneos.browser
+package com.udyneos.browserm
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -60,7 +60,7 @@ class DownloadService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("Unduhan Udyneos")
+            .setContentTitle("Unduhan Browserm")
             .setContentText(text)
             .setOnlyAlertOnce(true)
             .setOngoing(true)

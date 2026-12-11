@@ -1,4 +1,4 @@
-package com.udyneos.browser.ui
+package com.udyneos.browserm.ui
 
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.BoxScope
@@ -89,13 +89,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
-import com.udyneos.browser.Downloads
-import com.udyneos.browser.Engine
-import com.udyneos.browser.PlayerActivity
-import com.udyneos.browser.Screen
-import com.udyneos.browser.Sec
-import com.udyneos.browser.Tab
-import com.udyneos.browser.TabManager
+import com.udyneos.browserm.Downloads
+import com.udyneos.browserm.Engine
+import com.udyneos.browserm.PlayerActivity
+import com.udyneos.browserm.Screen
+import com.udyneos.browserm.Sec
+import com.udyneos.browserm.Tab
+import com.udyneos.browserm.TabManager
 
 private enum class Sheet { Shield, Menu }
 
@@ -221,7 +221,7 @@ fun BrowserScreen(tabs: TabManager, go: (Screen) -> Unit) {
                             tabs.linkMenu = null
                         })
                         if (l.isImage) TextAction("Unduh gambar", {
-                            tabs.pendingDownload = com.udyneos.browser.PendingDownload(l.url, "", Engine.core.fileNameFromUrl(l.url, ""), -1, tab?.url ?: "")
+                            tabs.pendingDownload = com.udyneos.browserm.PendingDownload(l.url, "", Engine.core.fileNameFromUrl(l.url, ""), -1, tab?.url ?: "")
                             tabs.linkMenu = null
                         })
                     }

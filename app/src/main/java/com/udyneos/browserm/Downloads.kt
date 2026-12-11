@@ -1,4 +1,4 @@
-package com.udyneos.browser
+package com.udyneos.browserm
 
 import android.content.ContentValues
 import android.content.Context
@@ -90,7 +90,7 @@ object Downloads {
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, src.name)
             put(MediaStore.Downloads.MIME_TYPE, mimeOf(info.destPath))
-            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Udyneos")
+            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Browserm")
         }
         val uri = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
         if (uri == null) {

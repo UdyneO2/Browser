@@ -1,4 +1,4 @@
-package com.udyneos.browser.ui
+package com.udyneos.browserm.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size

@@ -1,6 +1,6 @@
-package com.udyneos.browser
+package com.udyneos.browserm
 
-/** How much of an extension the Udyneos runtime can run. Pure logic, no Android types. */
+/** How much of an extension the Browserm runtime can run. Pure logic, no Android types. */
 enum class Support { FULL, PARTIAL, NONE }
 
 data class Assessment(val support: Support, val reasons: List<String>)

@@ -1,4 +1,4 @@
-package com.udyneos.browser.ui
+package com.udyneos.browserm.ui
 
 import android.webkit.WebView
 import android.widget.Toast
@@ -20,9 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.udyneos.browser.Engine
-import com.udyneos.browser.Prefs
-import com.udyneos.browser.TabManager
+import com.udyneos.browserm.Engine
+import com.udyneos.browserm.Prefs
+import com.udyneos.browserm.TabManager
 
 @Composable
 fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
@@ -183,7 +183,7 @@ fun SettingsScreen(tabs: TabManager, back: () -> Unit) {
         } catch (_: Exception) {
             ""
         }
-        SettingRow("Udyneos $ver", "Mesin halaman: Android System WebView $wv")
+        SettingRow("Browserm $ver", "Mesin halaman: Android System WebView $wv")
         if (notes.isNotBlank()) {
             Text("Yang baru", style = Ty.label, color = p.dim, modifier = Modifier.padding(start = 20.dp, top = 12.dp))
             Hint(notes.trim())

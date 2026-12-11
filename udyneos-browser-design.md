@@ -1,7 +1,7 @@
 # Udyneos Browser — Dokumen Desain
 
 Tanggal: 2026-12-10
-Package: `com.udyneos.browser`
+Package: `com.udyneos.browserm`
 Platform: Android
 Status: disetujui secara lisan ("Lanjut sampai jadi aplikasi, v0.1-beta"); diperbarui saat implementasi
 

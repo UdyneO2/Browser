@@ -1,4 +1,4 @@
-package com.udyneos.browser
+package com.udyneos.browserm
 
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -326,7 +326,7 @@ p{margin:0 0 14px;max-width:34em}.u{color:$dim;word-break:break-all;font-size:14
             if (original != null) {
                 errorPage(
                     view, failing, "Situs ini tidak mendukung koneksi aman",
-                    "Udyneos mencoba versi terenkripsi lebih dulu, tetapi tidak ada jawaban. Jika dibuka tanpa enkripsi, orang lain di jaringan bisa membaca dan mengubah isi halaman.",
+                    "Browserm mencoba versi terenkripsi lebih dulu, tetapi tidak ada jawaban. Jika dibuka tanpa enkripsi, orang lain di jaringan bisa membaca dan mengubah isi halaman.",
                     "Buka tanpa enkripsi", original,
                 )
                 upgraded.remove(failing)
@@ -340,7 +340,7 @@ p{margin:0 0 14px;max-width:34em}.u{color:$dim;word-break:break-all;font-size:14
             sec = Sec.BROKEN
             errorPage(
                 view, error.url ?: "", "Koneksi tidak privat",
-                "Sertifikat situs tidak bisa diverifikasi, jadi Udyneos berhenti memuatnya. Tidak ada data yang dikirim ke situs.",
+                "Sertifikat situs tidak bisa diverifikasi, jadi Browserm berhenti memuatnya. Tidak ada data yang dikirim ke situs.",
             )
         }
     }

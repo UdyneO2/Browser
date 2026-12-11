@@ -1,4 +1,4 @@
-package com.udyneos.browser.ui
+package com.udyneos.browserm.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -196,7 +196,7 @@ fun ExitDialog(note: String, onExit: () -> Unit, onStay: () -> Unit) {
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onStay,
         containerColor = p.surface,
-        title = { Text("Keluar dari Udyneos?", style = Ty.heading, color = p.text) },
+        title = { Text("Keluar dari Browserm?", style = Ty.heading, color = p.text) },
         text = { Text(note, style = Ty.body, color = p.dim) },
         confirmButton = { TextAction("Keluar", onExit, color = p.alert) },
         dismissButton = { TextAction("Tetap di sini", onStay) },
@@ -205,14 +205,14 @@ fun ExitDialog(note: String, onExit: () -> Unit, onStay: () -> Unit) {
 
 
 /** Scales an animation length by the motion setting: smooth, fast, or none. */
-fun dur(ms: Int): Int = when (com.udyneos.browser.Engine.prefs.motion) {
+fun dur(ms: Int): Int = when (com.udyneos.browserm.Engine.prefs.motion) {
     0 -> ms
     1 -> ms / 2
     else -> 0
 }
 
 /** The spring used for movement that responds to a touch. */
-fun <T> udySpring(): androidx.compose.animation.core.FiniteAnimationSpec<T> = when (com.udyneos.browser.Engine.prefs.motion) {
+fun <T> udySpring(): androidx.compose.animation.core.FiniteAnimationSpec<T> = when (com.udyneos.browserm.Engine.prefs.motion) {
     0 -> androidx.compose.animation.core.spring(dampingRatio = 0.72f, stiffness = 380f)
     1 -> androidx.compose.animation.core.tween(110)
     else -> androidx.compose.animation.core.snap()

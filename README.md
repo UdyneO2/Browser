@@ -1,6 +1,6 @@
-# Udyneos Browser (0.1.1-beta)
+# Browserm (0.1.4-beta)
 
-Browser Android dengan inti Rust. Package: `com.udyneos.browser`.
+Browser Android dengan inti Rust. Package: `com.udyneos.browserm`.
 
 - **Mesin halaman**: Android System WebView (diperbarui lewat Play Store).
 - **Inti Rust** (`core/`): ad block (`adblock-rust`), DNS-over-HTTPS (`hickory-resolver`), proxy DNS lokal,
@@ -12,7 +12,7 @@ Dokumen desain: [`udyneos-browser-design.md`](udyneos-browser-design.md). Rencan
 
 ## Membangun APK
 
-APK dibangun di CI (GitHub Actions): push ke GitHub, lalu ambil artefak `udyneos-browser-<versi>.apk`
+APK dibangun di CI (GitHub Actions): push ke GitHub, lalu ambil artefak `browserm-<versi>.apk`
 dari tab Actions (workflow *Build APK*, bisa juga dijalankan manual).
 
 Lokal (butuh JDK 17, Android SDK + NDK 27, Rust, `cargo-ndk`, Gradle 8.14):

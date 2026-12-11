@@ -1,3 +1,7 @@
+0.1.5
+Aplikasi kini bernama Browserm dengan ikon kaca baru, versi terang dan gelap.
+Package berubah, jadi Android menganggapnya aplikasi baru. Data dari versi lama tidak ikut pindah.
+
 0.1.4
 Perbaikan galat build pada pengaturan tema dan animasi.
 

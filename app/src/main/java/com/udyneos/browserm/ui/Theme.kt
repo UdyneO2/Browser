@@ -1,4 +1,4 @@
-package com.udyneos.browser.ui
+package com.udyneos.browserm.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +70,7 @@ object Ty {
 
 @Composable
 fun UdyTheme(content: @Composable () -> Unit) {
-    val dark = when (com.udyneos.browser.Engine.prefs.theme) {
+    val dark = when (com.udyneos.browserm.Engine.prefs.theme) {
         1 -> false
         2 -> true
         else -> isSystemInDarkTheme()
