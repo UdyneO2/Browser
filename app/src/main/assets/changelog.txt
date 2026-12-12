@@ -1,3 +1,9 @@
+0.1.6
+Tampilan Material 3: warna gelap dan terang baru, huruf sans-serif.
+Bilah alamat kini berbentuk kapsul dengan lima tombol berlabel: Kembali, Maju, Unduhan, Tab, Menu.
+Halaman awal berupa kartu: favorit, pelacak yang diblokir, dan terakhir dibuka.
+Tombol Bagikan pindah ke Menu.
+
 0.1.5
 Aplikasi kini bernama Browserm dengan ikon kaca baru, versi terang dan gelap.
 Package berubah, jadi Android menganggapnya aplikasi baru. Data dari versi lama tidak ikut pindah.

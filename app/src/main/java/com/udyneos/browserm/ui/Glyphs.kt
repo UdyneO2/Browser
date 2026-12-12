@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class G { Back, Forward, Plus, Close, Tabs, Menu, Download, Shield, Reload, Stop, Star, StarFilled, Play, Share, Puzzle, Gear, Book, Mask, Check, Up, Down, Search }
+enum class G { Back, Forward, Plus, Close, Tabs, Menu, Download, Shield, Reload, Stop, Star, StarFilled, Play, Share, Puzzle, Gear, Book, Mask, Check, Up, Down, Search, Lock, Tune, Reader }
 
 /** Small line icons drawn on a 24-unit grid so every glyph shares one stroke weight. */
 @Composable
@@ -76,6 +76,15 @@ fun Glyph(kind: G, tint: Color, modifier: Modifier = Modifier, size: Dp = 22.dp)
             G.Up -> { line(p(5f, 15f), p(12f, 8f)); line(p(12f, 8f), p(19f, 15f)) }
             G.Down -> { line(p(5f, 9f), p(12f, 16f)); line(p(12f, 16f), p(19f, 9f)) }
             G.Search -> { drawCircle(tint, 6f * u, p(10.5f, 10.5f), style = st); line(p(15f, 15f), p(20f, 20f)) }
+            G.Lock -> {
+                drawRoundRect(tint, p(6f, 10.5f), Size(12f * u, 9.5f * u), androidx.compose.ui.geometry.CornerRadius(2.2f * u), style = st)
+                drawArc(tint, 180f, 180f, false, p(8.5f, 4.5f), Size(7f * u, 11f * u), style = st)
+            }
+            G.Tune -> {
+                line(p(4f, 8f), p(20f, 8f)); line(p(4f, 16f), p(20f, 16f))
+                drawCircle(tint, 2.4f * u, p(9f, 8f)); drawCircle(tint, 2.4f * u, p(15f, 16f))
+            }
+            G.Reader -> { line(p(5f, 6f), p(19f, 6f)); line(p(5f, 11f), p(19f, 11f)); line(p(5f, 16f), p(14f, 16f)) }
             G.Check -> { line(p(5f, 12.5f), p(10f, 17.5f)); line(p(10f, 17.5f), p(19f, 7f)) }
         }
     }

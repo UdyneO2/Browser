@@ -1,6 +1,10 @@
 package com.udyneos.browserm.ui
 
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.compose.ui.text.font.FontWeight
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.ui.platform.LocalDensity
@@ -44,6 +48,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -146,7 +151,7 @@ fun BrowserScreen(tabs: TabManager, go: (Screen) -> Unit) {
                                     modifier = Modifier.fillMaxSize(),
                                 )
                             }
-                            if (t.url.isEmpty()) NewTabPage(t)
+                            if (t.url.isEmpty()) NewTabPage(t, tabs)
                             if (t.loading && t.progress in 1..99) {
                                 Box(Modifier.fillMaxWidth(t.progress / 100f).height(2.dp).background(p.alert))
                             }
@@ -180,7 +185,7 @@ fun BrowserScreen(tabs: TabManager, go: (Screen) -> Unit) {
                     tab.web.clearMatches()
                 }
             } else {
-                AddressBar(tab, tabs, onShield = { sheet = Sheet.Shield }, onMenu = { sheet = Sheet.Menu }, onTabs = {
+                AddressBar(tab, tabs, onShield = { sheet = Sheet.Shield }, onMenu = { sheet = Sheet.Menu }, onDownloads = { go(Screen.Downloads) }, onTabs = {
                     tab?.captureThumb()
                     go(Screen.Tabs)
                 })
@@ -272,7 +277,7 @@ fun BrowserScreen(tabs: TabManager, go: (Screen) -> Unit) {
 // ------------------------------------------------------------------ address bar
 
 @Composable
-private fun AddressBar(tab: Tab?, tabs: TabManager, onShield: () -> Unit, onMenu: () -> Unit, onTabs: () -> Unit) {
+private fun AddressBar(tab: Tab?, tabs: TabManager, onShield: () -> Unit, onMenu: () -> Unit, onTabs: () -> Unit, onDownloads: () -> Unit) {
     val p = LocalPalette.current
     var editing by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf(TextFieldValue("")) }
@@ -295,91 +300,126 @@ private fun AddressBar(tab: Tab?, tabs: TabManager, onShield: () -> Unit, onMenu
     val collapsed = tab?.barCollapsed == true && !editing && tab?.url?.isNotEmpty() == true
     val ctx = androidx.compose.ui.platform.LocalContext.current
 
+    var dlActive by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            dlActive = withContext(Dispatchers.IO) { Engine.core.downloadList().count { it.status == "running" || it.status == "queued" } }
+            delay(1000)
+        }
+    }
+
     val side by animateDpAsState(if (collapsed) 72.dp else 12.dp, udySpring(), label = "dock")
-    val dock = RoundedCornerShape(26.dp)
+    val dock = RoundedCornerShape(28.dp)
     Column(
         Modifier.padding(horizontal = side, vertical = 8.dp)
             .swipeToSwitch { d -> tabs.switchBy(d) }
-            .shadow(10.dp, dock, clip = false)
-            .clip(dock).background(p.surface.copy(alpha = 0.96f)).border(1.dp, p.rule, dock)
+            .shadow(6.dp, dock, clip = false)
+            .clip(dock).background(p.surface)
             .animateContentSize(udySpring()),
     ) {
         if (collapsed) {
-            Row(Modifier.height(40.dp).fillMaxWidth().clickable { tab?.barCollapsed = false }, verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(4.dp).fillMaxHeight().background(rail))
-                Box(Modifier.weight(1f).padding(end = 4.dp), contentAlignment = Alignment.Center) {
+            Row(Modifier.height(44.dp).fillMaxWidth().clickable { tab?.barCollapsed = false }, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.padding(start = 14.dp).size(8.dp).clip(RoundedCornerShape(4.dp)).background(rail))
+                Box(Modifier.weight(1f).padding(end = 14.dp), contentAlignment = Alignment.Center) {
                     Text(hostOf(tab!!.url).removePrefix("www."), style = Ty.label, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         } else {
-        Row(Modifier.height(52.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(4.dp).fillMaxHeight().background(rail))
-            Box(Modifier.size(48.dp).clickable(onClickLabel = "Perlindungan halaman", onClick = onShield), contentAlignment = Alignment.Center) {
-                val n = tab?.blocked?.size ?: 0
-                Glyph(G.Shield, if (n > 0) p.alert else p.dim)
-                if (n > 0) Text(if (n > 99) "99" else n.toString(), style = Ty.caption.copy(fontSize = 10.sp), color = p.alert)
-            }
-            Box(Modifier.weight(1f).padding(end = 4.dp)) {
-                if (editing && tab != null) {
-                    BasicTextField(
-                        value = text,
-                        onValueChange = { text = it },
-                        singleLine = true,
-                        textStyle = Ty.body.copy(color = p.text),
-                        cursorBrush = SolidColor(p.accent),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go, keyboardType = KeyboardType.Uri),
-                        keyboardActions = KeyboardActions(onGo = {
-                            tab.navigate(text.text)
-                            editing = false
-                        }),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { s ->
-                            if (s.isFocused) hadFocus = true else if (hadFocus) {
-                                hadFocus = false
+            Row(
+                Modifier.padding(start = 10.dp, end = 10.dp, top = 10.dp).fillMaxWidth().height(48.dp)
+                    .clip(RoundedCornerShape(24.dp)).background(p.high),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(48.dp).clickable(onClickLabel = "Perlindungan halaman", onClick = onShield), contentAlignment = Alignment.Center) {
+                    Glyph(G.Lock, rail, size = 18.dp)
+                }
+                Box(Modifier.weight(1f)) {
+                    if (editing && tab != null) {
+                        BasicTextField(
+                            value = text,
+                            onValueChange = { text = it },
+                            singleLine = true,
+                            textStyle = Ty.body.copy(color = p.text),
+                            cursorBrush = SolidColor(p.accent),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go, keyboardType = KeyboardType.Uri),
+                            keyboardActions = KeyboardActions(onGo = {
+                                tab.navigate(text.text)
                                 editing = false
+                            }),
+                            modifier = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { s ->
+                                if (s.isFocused) hadFocus = true else if (hadFocus) {
+                                    hadFocus = false
+                                    editing = false
+                                }
+                            },
+                        )
+                    } else {
+                        Box(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { editing = true },
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            if (tab == null || tab.url.isEmpty()) {
+                                Text("Cari atau ketik alamat", style = Ty.body, color = p.dim)
+                            } else {
+                                UrlText(tab.url)
                             }
-                        },
-                    )
-                } else {
-                    Box(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { editing = true },
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        if (tab == null || tab.url.isEmpty()) {
-                            Text("Cari atau ketik alamat", style = Ty.body, color = p.dim)
-                        } else {
-                            UrlText(tab.url)
                         }
                     }
                 }
-            }
-            if (tab != null && tab.url.isNotEmpty()) {
-                IconTap(if (tab.loading) G.Stop else G.Reload, { if (tab.loading) tab.web.stopLoading() else tab.web.reload() }, if (tab.loading) "Berhenti" else "Muat ulang", tint = p.dim)
-            }
-        }
-        Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
-            IconTap(G.Back, { tab?.web?.goBack() }, "Kembali", enabled = tab?.canGoBack == true)
-            IconTap(G.Forward, { tab?.web?.goForward() }, "Maju", enabled = tab?.canGoForward == true)
-            IconTap(G.Share, {
-                val u = tab?.url ?: ""
-                if (u.startsWith("http")) {
-                    ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, u), null))
+                val blockedHere = tab?.blocked?.size ?: 0
+                if (blockedHere > 0 && !editing) {
+                    Text(blockedHere.toString(), style = Ty.label, color = p.safe, modifier = Modifier.padding(horizontal = 6.dp))
                 }
-            }, "Bagikan", enabled = tab?.url?.startsWith("http") == true)
-            IconTap(G.Menu, onMenu, "Menu")
-            Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClickLabel = "Tab", onClick = onTabs), contentAlignment = Alignment.Center) {
-                Glyph(G.Tabs, p.text)
-                Text(tabs.tabs.size.toString(), style = Ty.caption.copy(fontSize = 11.sp), color = p.text, modifier = Modifier.padding(top = 2.dp))
+                if (tab != null && tab.url.isNotEmpty()) {
+                    IconTap(if (tab.loading) G.Stop else G.Reload, { if (tab.loading) tab.web.stopLoading() else tab.web.reload() }, if (tab.loading) "Berhenti" else "Muat ulang", tint = p.dim)
+                }
             }
         }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            NavItem(G.Back, "Kembali", enabled = tab?.canGoBack == true, onClick = { tab?.web?.goBack() })
+            NavItem(G.Forward, "Maju", enabled = tab?.canGoForward == true, onClick = { tab?.web?.goForward() })
+            NavItem(G.Download, "Unduhan", badge = dlActive, onClick = onDownloads)
+            NavItem(G.Tabs, "Tab", count = tabs.tabs.size, active = true, onClick = onTabs)
+            NavItem(G.Tune, "Menu", onClick = onMenu)
         }
+    }
+}
+
+@Composable
+private fun RowScope.NavItem(
+    g: G, label: String, onClick: () -> Unit,
+    enabled: Boolean = true, badge: Int = 0, count: Int = -1, active: Boolean = false,
+) {
+    val p = LocalPalette.current
+    Column(
+        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled, onClickLabel = label, onClick = onClick).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.width(56.dp).height(30.dp).clip(RoundedCornerShape(15.dp)).background(if (active) p.primaryContainer else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) {
+            val tint = if (active) p.onPrimaryContainer else p.text
+            Glyph(g, if (enabled) tint else tint.copy(alpha = 0.35f), size = 22.dp)
+            if (count >= 0) Text(count.toString(), style = Ty.caption.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold), color = tint, modifier = Modifier.padding(top = 2.dp))
+            if (badge > 0) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(end = 8.dp).size(16.dp).clip(RoundedCornerShape(8.dp)).background(p.tertiaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(if (badge > 9) "9+" else badge.toString(), style = Ty.caption.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold), color = p.onTertiaryContainer)
+                }
+            }
+        }
+        Text(label, style = Ty.caption.copy(fontSize = 11.sp), color = if (enabled) (if (active) p.text else p.dim) else p.dim.copy(alpha = 0.4f), modifier = Modifier.padding(top = 2.dp))
     }
 }
 
 // ------------------------------------------------------------------ new tab
 
 @Composable
-private fun NewTabPage(tab: Tab) {
+private fun NewTabPage(tab: Tab, tabs: TabManager) {
     val p = LocalPalette.current
     val marks = Engine.store.bookmarks.take(8).map { it.url to it.title.ifBlank { hostOf(it.url) } }
     val tiles = marks.ifEmpty {
@@ -390,50 +430,83 @@ private fun NewTabPage(tab: Tab) {
             "https://github.com/" to "GitHub",
         )
     }
+    val dnsName = when (Engine.prefs.dns) {
+        "cloudflare" -> "Cloudflare DoH"
+        "google" -> "Google DoH"
+        "quad9" -> "Quad9 DoH"
+        "custom" -> "DoH kustom"
+        else -> "DNS sistem"
+    }
+    val card = RoundedCornerShape(28.dp)
     Column(
-        Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(p.accent.copy(alpha = 0.12f), p.bg), endY = 900f))
-            .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
+        Modifier.fillMaxSize().background(p.bg).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Tab baru", style = Ty.title, color = p.text)
-        Text(if (marks.isEmpty()) "Mulai dari sini, atau ketik di bilah bawah." else "Bookmark Anda", style = Ty.body, color = p.dim, modifier = Modifier.padding(top = 4.dp, bottom = 16.dp))
-        tiles.chunked(4).forEach { row ->
-            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-                row.forEach { (url, name) ->
-                    Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).clickable { tab.navigate(url) }.padding(vertical = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text("Halaman Awal", style = Ty.title, color = p.text)
+                Text(dnsName, style = Ty.label, color = p.dim)
+            }
+            Box(
+                Modifier.size(52.dp).clip(RoundedCornerShape(18.dp)).background(p.secondaryContainer)
+                    .clickable(onClickLabel = "Tab baru") { tabs.newTab() },
+                contentAlignment = Alignment.Center,
+            ) { Glyph(G.Plus, p.onSecondaryContainer) }
+        }
+        Column(Modifier.fillMaxWidth().clip(card).background(p.surface).padding(18.dp)) {
+            Text(if (marks.isEmpty()) "Situs pilihan" else "Bookmark", style = Ty.heading, color = p.text)
+            Spacer(Modifier.height(12.dp))
+            tiles.chunked(4).forEach { row ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                    row.forEach { (url, name) ->
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable { tab.navigate(url) }.padding(vertical = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Monogram(hostOf(url), size = 48.dp)
+                            Text(name, style = Ty.caption, color = p.dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                        }
+                    }
+                    repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+        Column(Modifier.fillMaxWidth().clip(card).background(p.safeContainer).padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Glyph(G.Shield, p.safe, size = 28.dp)
+                Column(Modifier.padding(start = 14.dp)) {
+                    Text("${Engine.blockedTotal} pelacak diblokir", style = Ty.heading, color = p.text)
+                    Text("$dnsName \u2022 sesi ini", style = Ty.caption, color = p.dim)
+                }
+            }
+            if (Engine.recentBlocked.isNotEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Engine.recentBlocked.take(3).forEach { h ->
+                    Text(h, style = Ty.caption, color = p.dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+        }
+        val recent = Engine.store.history.filter { it.url.startsWith("http") }.take(3)
+        Column(Modifier.fillMaxWidth().clip(card).background(p.surface).padding(18.dp)) {
+            Text("Terakhir dibuka", style = Ty.heading, color = p.text)
+            if (recent.isEmpty()) {
+                Text("Halaman yang Anda buka akan muncul di sini.", style = Ty.body, color = p.dim, modifier = Modifier.padding(top = 6.dp))
+            } else {
+                recent.forEach { e ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(16.dp)).clickable { tab.navigate(e.url) }.padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Monogram(hostOf(url), size = 44.dp)
-                        Text(name, style = Ty.caption, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                        Monogram(hostOf(e.url), size = 36.dp)
+                        Column(Modifier.padding(start = 12.dp)) {
+                            Text(e.title.ifBlank { hostOf(e.url) }, style = Ty.rowTitle, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(hostOf(e.url), style = Ty.caption, color = p.dim, maxLines = 1)
+                        }
                     }
                 }
-                repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
-        Column(
-            Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(p.surface).border(1.dp, p.rule, RoundedCornerShape(20.dp)).padding(16.dp),
-        ) {
-            Text("Laporan privasi", style = Ty.heading, color = p.text)
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-                Box(Modifier.width(4.dp).height(28.dp).background(p.safe))
-                Text(
-                    if (Engine.blockedTotal == 0) "Belum ada yang diblokir di sesi ini." else "${Engine.blockedTotal} permintaan dihentikan di sesi ini.",
-                    style = Ty.body, color = p.text, modifier = Modifier.padding(start = 12.dp),
-                )
-            }
-        }
-        Text("Dihentikan sebelum dimuat", style = Ty.heading, color = p.text, modifier = Modifier.padding(top = 20.dp))
-        if (Engine.recentBlocked.isEmpty()) {
-            Text("Belum ada. Host yang dipakai iklan dan pelacak akan tampil di sini.", style = Ty.body, color = p.dim, modifier = Modifier.padding(top = 4.dp))
-        } else {
-            Engine.recentBlocked.forEach { h ->
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.width(4.dp).height(18.dp).background(p.alert))
-                    Text(h, style = Ty.body, color = p.text, modifier = Modifier.padding(start = 12.dp))
-                }
-            }
-        }
+        Spacer(Modifier.height(96.dp))
     }
 }
 

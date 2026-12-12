@@ -1,4 +1,4 @@
-# Browserm (0.1.4-beta)
+# Browserm (0.1.6-beta)
 
 Browser Android dengan inti Rust. Package: `com.udyneos.browserm`.
 

@@ -2,6 +2,13 @@
 
 Each update gets its own version number: 0.1.1, 0.1.2 and so on. 0.2 is planned in [plan.md](plan.md).
 
+## 0.1.6
+
+- Material 3 look in place of the glass and chart styling. Dark and light colour schemes use the tonal palette from the mockup (surface `#121318`, primary `#B6C4FF`, primary container `#334478`, tertiary `#EFB8C8`), and all type is sans-serif. Dynamic colour from the wallpaper is not included yet.
+- The address bar is now a capsule: a search pill with the lock, address and reload button, above five labelled items (Back, Forward, Downloads with a badge for active downloads, Tabs with an active pill and tab count, Menu). Swipe on the capsule still switches tabs, and it still collapses to the host while scrolling.
+- Share moved out of the bar into the menu, which the tune icon opens. The mockup labels that fifth item Settings. It opens the menu instead so bookmark, find, share and settings stay one tap apart.
+- The start page is rebuilt as cards: favourites (your bookmarks, or four sample sites), a shield card with the number of trackers blocked this session and the active DNS, and a recently opened card from history. The mockup's reading list has no feature behind it yet, so history stands in.
+
 ## 0.1.5
 
 - The app is now Browserm, package `com.udyneos.browserm`. The Kotlin sources moved to `app/src/main/java/com/udyneos/browserm`. The Rust crate and the UniFFI package keep the name `udyneos_core`, since users never see them. Saved files go to `Downloads/Browserm`.
