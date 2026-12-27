@@ -1,42 +1,27 @@
-# Udyneos Browser (v0.1-beta)
+# Kalender Hijriah
 
-Browser Android dengan inti Rust. Package: `com.udyneos.browser`.
+## Build di GitHub
+1. Buat repo publik `udyneo2/KalenderHijriah`, unggah seluruh isi folder ini ke branch `main` (termasuk folder `.github`).
+2. Buka tab Actions, tunggu "Build APK" selesai, unduh artifact `KalenderHijriah-debug`.
+3. Rilis untuk tombol Cek Pembaruan: naikkan `versionCode` dan `versionName`, lalu push tag, misalnya `v1.0.1`.
 
-- **Mesin halaman**: Android System WebView (diperbarui lewat Play Store).
-- **Inti Rust** (`core/`): ad block (`adblock-rust`), DNS-over-HTTPS (`hickory-resolver`), proxy DNS lokal,
-  download manager multi-segmen dengan pause/resume (`tokio` + `reqwest`), dijembatani ke Kotlin lewat UniFFI.
-- **UI Kotlin + Jetpack Compose** (`app/`): tab, bilah alamat di bawah, unduhan, bookmark/riwayat, pengaturan,
-  pemutar video (Media3), ekstensi Chrome (subset, eksperimental).
+## Build lokal
+    ./gradlew assembleDebug
+Butuh JDK 17+ dan Android SDK 35.
 
-Dokumen desain: [`udyneos-browser-design.md`](udyneos-browser-design.md).
+## Catatan
+- `app/debug.keystore` sengaja ikut repo supaya update bisa menimpa versi lama. Siapa pun bisa memakainya, jadi jangan untuk release.
+- APK release belum ditandatangani (disiapkan belakangan).
+- Sumber tanggal: AlAdhan API, metode Umm al-Qura. Bisa berbeda dari penetapan Kemenag, karena itu ada koreksi -3 sampai +3 hari.
 
-## Membangun APK
+## Sumber data
+- Jadwal sholat: AlAdhan API.
+- Al-Qur'an: api.alquran.cloud (teks Uthmani, terjemahan id.indonesian, transliterasi, murottal Alafasy).
+- Doa dan dzikir: fitrahive/dua-dhikr (lisensi MIT, ada di assets/dua/LICENSE).
 
-APK dibangun di CI (GitHub Actions): push ke GitHub, lalu ambil artefak `udyneos-browser-0.1-beta.apk`
-dari tab Actions (workflow *Build APK*, bisa juga dijalankan manual).
-
-Lokal (butuh JDK 17, Android SDK + NDK 27, Rust, `cargo-ndk`, Gradle 8.14):
-
-```bash
-rustup target add aarch64-linux-android
-cargo install cargo-ndk --locked
-export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018
-./scripts/build-core.sh          # .so arm64 + binding Kotlin
-gradle assembleRelease           # app/build/outputs/apk/release/
-```
-
-APK beta ditandatangani dengan kunci debug supaya bisa langsung dipasang. Ganti dengan keystore sendiri sebelum dirilis.
-
-## Tes inti Rust
-
-```bash
-cd core && cargo test      # 12 tes unit + 8 tes integrasi (server lokal dengan Range, pause/resume, restart, proxy)
-```
-
-## Batasan yang diketahui (beta)
-
-- Iklan di dalam video YouTube tidak bisa diblokir lewat WebView.
-- Ekstensi: hanya subset API Chrome; tanpa background service worker. Berlaku untuk tab yang dibuka setelah instalasi.
-- Proxy DNS lokal terbuka bagi aplikasi lain di perangkat yang sama (hanya loopback).
-- Tab tidak dipulihkan setelah aplikasi ditutup. Belum ada pencarian di halaman.
-- Kode Kotlin ditulis tanpa Android SDK di tangan: kompilasi pertama di CI mungkin memunculkan beberapa galat kecil.
+## Status
+Phase 1: onboarding, tanggal ganda + koreksi, kalender, hari besar, puasa sunnah, pengaturan, cek pembaruan.
+Phase 2: jadwal sholat, koreksi menit, catatan sholat, kompas kiblat, Al-Qur'an, doa dan dzikir, tasbih.
+Belum: notifikasi adzan, mode senyap, tafsir, asbabun nuzul, Asmaul Husna.
+Phase 3: konverter, zakat dan fidyah, kebiasaan, jurnal, perlengkapan haji/umrah, cadangan, kunci PIN, widget, sepertiga malam, sistem animasi.
+Belum: biometrik, waris, sirah/kisah, hadits, kuis, Asmaul Husna, bahasa Inggris, notifikasi adzan.

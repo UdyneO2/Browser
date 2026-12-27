@@ -1,19 +1,4 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- chart ring -->
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#6FB3D1"
-        android:strokeWidth="3.5"
-        android:pathData="M54,54m-26,0a26,26 0,1 1,52 0a26,26 0,1 1,-52 0" />
-    <!-- bearing needle in chart magenta -->
-    <path
-        android:fillColor="#E0529A"
-        android:pathData="M54,30L61,54L54,78L47,54Z" />
-    <path
-        android:fillColor="#EDF1F0"
-        android:pathData="M54,54m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#F4E3B2" android:pathData="M58,30 A24,24 0 1,0 76,69 A20,20 0 1,1 58,30 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M68,38 L70.8,45.2 L78,48 L70.8,50.8 L68,58 L65.2,50.8 L58,48 L65.2,45.2 Z"/>
 </vector>

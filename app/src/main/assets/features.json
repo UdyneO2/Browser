@@ -1,0 +1,1091 @@
+[
+{
+"id": "000",
+"name": "Kalender Hijriah",
+"category": "Kalender",
+"tab": 1
+},
+{
+"id": "001",
+"name": "Kalender Masehi berdampingan",
+"category": "Kalender",
+"tab": 1
+},
+{
+"id": "002",
+"name": "Konverter tanggal",
+"category": "Kalender",
+"tab": 9
+},
+{
+"id": "003",
+"name": "Sinkron kalender internet",
+"category": "Kalender",
+"tab": 5
+},
+{
+"id": "004",
+"name": "Koreksi selisih hari",
+"category": "Kalender",
+"tab": 5
+},
+{
+"id": "005",
+"name": "Tanggal internet dan lokal",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "006",
+"name": "Fase bulan",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "007",
+"name": "Hisab awal bulan",
+"category": "Kalender"
+},
+{
+"id": "008",
+"name": "Daftar hari besar",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "009",
+"name": "Hitung mundur Ramadan",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "010",
+"name": "Hitung mundur Idul Fitri",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "011",
+"name": "Hitung mundur Idul Adha",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "012",
+"name": "Puasa Senin Kamis",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "013",
+"name": "Ayyamul Bidh",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "014",
+"name": "Puasa Daud",
+"category": "Kalender"
+},
+{
+"id": "015",
+"name": "Puasa Arafah",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "016",
+"name": "Puasa Asyura",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "017",
+"name": "Puasa Syawal",
+"category": "Kalender",
+"tab": 0
+},
+{
+"id": "018",
+"name": "Penanda haid dan nifas",
+"category": "Kalender"
+},
+{
+"id": "019",
+"name": "Catatan harian",
+"category": "Kalender",
+"tab": 12
+},
+{
+"id": "020",
+"name": "Peristiwa Islam hari ini",
+"category": "Kalender"
+},
+{
+"id": "021",
+"name": "Widget kecil",
+"category": "Kalender",
+"tab": 5
+},
+{
+"id": "022",
+"name": "Widget lebar",
+"category": "Kalender",
+"tab": 5
+},
+{
+"id": "023",
+"name": "Ekspor ke kalender HP",
+"category": "Kalender"
+},
+{
+"id": "024",
+"name": "Pengingat H-1 hari besar",
+"category": "Kalender",
+"tab": 5
+},
+{
+"id": "025",
+"name": "Jadwal sholat lima waktu",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "026",
+"name": "Waktu Imsak",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "027",
+"name": "Waktu terbit",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "028",
+"name": "Waktu Dhuha",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "029",
+"name": "Hitung mundur sholat",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "030",
+"name": "Metode Kemenag",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "031",
+"name": "Metode MWL",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "032",
+"name": "Metode Umm al-Qura",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "033",
+"name": "Metode ISNA",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "034",
+"name": "Koreksi menit per waktu",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "035",
+"name": "Kompas kiblat",
+"category": "Sholat & Kiblat",
+"tab": 6
+},
+{
+"id": "036",
+"name": "Peta arah kiblat",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "037",
+"name": "Kalibrasi kompas",
+"category": "Sholat & Kiblat",
+"tab": 6
+},
+{
+"id": "038",
+"name": "Nada adzan",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "039",
+"name": "Mode senyap saat sholat",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "040",
+"name": "Panduan wudhu",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "041",
+"name": "Panduan tayammum",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "042",
+"name": "Catatan sholat fardhu",
+"category": "Sholat & Kiblat",
+"tab": 2
+},
+{
+"id": "043",
+"name": "Catatan sholat sunnah",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "044",
+"name": "Bacaan setelah sholat",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "045",
+"name": "Sholat jenazah",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "046",
+"name": "Sholat jamak",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "047",
+"name": "Sholat qashar",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "048",
+"name": "Sholat istikharah dan hajat",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "049",
+"name": "Sholat tahajud",
+"category": "Sholat & Kiblat"
+},
+{
+"id": "050",
+"name": "Baca Al-Qur'an",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "051",
+"name": "Harakat jelas",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "052",
+"name": "Terjemahan Kemenag",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "053",
+"name": "Transliterasi latin",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "054",
+"name": "Terakhir dibaca",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "055",
+"name": "Bookmark ayat",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "056",
+"name": "Folder ayat favorit",
+"category": "Al-Qur'an"
+},
+{
+"id": "057",
+"name": "Tag ayat",
+"category": "Al-Qur'an"
+},
+{
+"id": "058",
+"name": "Cari kata",
+"category": "Al-Qur'an"
+},
+{
+"id": "059",
+"name": "Cari nomor ayat",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "060",
+"name": "Murottal per ayat",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "061",
+"name": "Murottal per surah",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "062",
+"name": "Unduh audio",
+"category": "Al-Qur'an"
+},
+{
+"id": "063",
+"name": "Kecepatan audio",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "064",
+"name": "Ulang ayat",
+"category": "Al-Qur'an"
+},
+{
+"id": "065",
+"name": "Mode baca malam",
+"category": "Al-Qur'an"
+},
+{
+"id": "066",
+"name": "Ukuran huruf",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "067",
+"name": "Daftar surah",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "068",
+"name": "Pembagian juz",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "069",
+"name": "Pembagian hizb",
+"category": "Al-Qur'an"
+},
+{
+"id": "070",
+"name": "Pembagian manzil",
+"category": "Al-Qur'an"
+},
+{
+"id": "071",
+"name": "Asbabun nuzul",
+"category": "Al-Qur'an"
+},
+{
+"id": "072",
+"name": "Ringkasan surah",
+"category": "Al-Qur'an"
+},
+{
+"id": "073",
+"name": "Tafsir ayat",
+"category": "Al-Qur'an"
+},
+{
+"id": "074",
+"name": "Target khatam",
+"category": "Al-Qur'an"
+},
+{
+"id": "075",
+"name": "Catatan khatam",
+"category": "Al-Qur'an"
+},
+{
+"id": "076",
+"name": "Ayat harian",
+"category": "Al-Qur'an"
+},
+{
+"id": "077",
+"name": "Bagikan ayat",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "078",
+"name": "Ayat sajdah",
+"category": "Al-Qur'an",
+"tab": 3
+},
+{
+"id": "079",
+"name": "Catatan tadabbur",
+"category": "Al-Qur'an"
+},
+{
+"id": "080",
+"name": "Dzikir pagi",
+"category": "Dzikir & Doa",
+"tab": 7
+},
+{
+"id": "081",
+"name": "Dzikir petang",
+"category": "Dzikir & Doa",
+"tab": 7
+},
+{
+"id": "082",
+"name": "Dzikir setelah sholat",
+"category": "Dzikir & Doa",
+"tab": 7
+},
+{
+"id": "083",
+"name": "Tasbih digital",
+"category": "Dzikir & Doa",
+"tab": 8
+},
+{
+"id": "084",
+"name": "Target tasbih",
+"category": "Dzikir & Doa",
+"tab": 8
+},
+{
+"id": "085",
+"name": "Getar tasbih",
+"category": "Dzikir & Doa",
+"tab": 8
+},
+{
+"id": "086",
+"name": "Suara tasbih",
+"category": "Dzikir & Doa"
+},
+{
+"id": "087",
+"name": "Riwayat tasbih",
+"category": "Dzikir & Doa"
+},
+{
+"id": "088",
+"name": "Doa tidur",
+"category": "Dzikir & Doa",
+"tab": 7
+},
+{
+"id": "089",
+"name": "Doa bangun tidur",
+"category": "Dzikir & Doa"
+},
+{
+"id": "090",
+"name": "Doa makan",
+"category": "Dzikir & Doa",
+"tab": 7
+},
+{
+"id": "091",
+"name": "Doa perjalanan",
+"category": "Dzikir & Doa"
+},
+{
+"id": "092",
+"name": "Doa saat sakit",
+"category": "Dzikir & Doa"
+},
+{
+"id": "093",
+"name": "Doa rezeki",
+"category": "Dzikir & Doa",
+"tab": 7
+},
+{
+"id": "094",
+"name": "Doa orang tua",
+"category": "Dzikir & Doa",
+"tab": 7
+},
+{
+"id": "095",
+"name": "Doa masuk masjid",
+"category": "Dzikir & Doa"
+},
+{
+"id": "096",
+"name": "Doa keluar rumah",
+"category": "Dzikir & Doa"
+},
+{
+"id": "097",
+"name": "Doa saat hujan",
+"category": "Dzikir & Doa"
+},
+{
+"id": "098",
+"name": "Doa belajar",
+"category": "Dzikir & Doa"
+},
+{
+"id": "099",
+"name": "Doa pernikahan",
+"category": "Dzikir & Doa"
+},
+{
+"id": "100",
+"name": "Doa para nabi",
+"category": "Dzikir & Doa"
+},
+{
+"id": "101",
+"name": "Asmaul Husna",
+"category": "Dzikir & Doa"
+},
+{
+"id": "102",
+"name": "Arti Asmaul Husna",
+"category": "Dzikir & Doa"
+},
+{
+"id": "103",
+"name": "Audio Asmaul Husna",
+"category": "Dzikir & Doa"
+},
+{
+"id": "104",
+"name": "Shalawat pilihan",
+"category": "Dzikir & Doa"
+},
+{
+"id": "105",
+"name": "Wirid harian",
+"category": "Dzikir & Doa",
+"tab": 7
+},
+{
+"id": "106",
+"name": "Mode fokus dzikir",
+"category": "Dzikir & Doa"
+},
+{
+"id": "107",
+"name": "Pengingat dzikir",
+"category": "Dzikir & Doa"
+},
+{
+"id": "108",
+"name": "Doa favorit",
+"category": "Dzikir & Doa",
+"tab": 7
+},
+{
+"id": "109",
+"name": "Doa buatan sendiri",
+"category": "Dzikir & Doa"
+},
+{
+"id": "110",
+"name": "Zakat fitrah",
+"category": "Fiqih & Zakat",
+"tab": 10
+},
+{
+"id": "111",
+"name": "Zakat mal",
+"category": "Fiqih & Zakat",
+"tab": 10
+},
+{
+"id": "112",
+"name": "Zakat penghasilan",
+"category": "Fiqih & Zakat",
+"tab": 10
+},
+{
+"id": "113",
+"name": "Zakat emas",
+"category": "Fiqih & Zakat",
+"tab": 10
+},
+{
+"id": "114",
+"name": "Zakat perak",
+"category": "Fiqih & Zakat",
+"tab": 10
+},
+{
+"id": "115",
+"name": "Zakat pertanian",
+"category": "Fiqih & Zakat",
+"tab": 10
+},
+{
+"id": "116",
+"name": "Zakat perdagangan",
+"category": "Fiqih & Zakat",
+"tab": 10
+},
+{
+"id": "117",
+"name": "Nisab terkini",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "118",
+"name": "Pengingat haul",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "119",
+"name": "Kalkulator fidyah",
+"category": "Fiqih & Zakat",
+"tab": 10
+},
+{
+"id": "120",
+"name": "Qadha puasa",
+"category": "Fiqih & Zakat",
+"tab": 11
+},
+{
+"id": "121",
+"name": "Catatan utang puasa",
+"category": "Fiqih & Zakat",
+"tab": 11
+},
+{
+"id": "122",
+"name": "Dasar waris",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "123",
+"name": "Kalkulator waris sederhana",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "124",
+"name": "Manasik haji",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "125",
+"name": "Manasik umrah",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "126",
+"name": "Perlengkapan haji",
+"category": "Fiqih & Zakat",
+"tab": 13
+},
+{
+"id": "127",
+"name": "Perlengkapan umrah",
+"category": "Fiqih & Zakat",
+"tab": 13
+},
+{
+"id": "128",
+"name": "Panduan kurban",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "129",
+"name": "Panduan aqiqah",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "130",
+"name": "Direktori halal",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "131",
+"name": "Titik kritis bahan",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "132",
+"name": "Fiqih puasa",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "133",
+"name": "Fiqih thaharah",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "134",
+"name": "Riwayat zakat",
+"category": "Fiqih & Zakat"
+},
+{
+"id": "135",
+"name": "Sirah Nabawiyah",
+"category": "Belajar"
+},
+{
+"id": "136",
+"name": "Garis waktu sirah",
+"category": "Belajar"
+},
+{
+"id": "137",
+"name": "Kisah 25 Nabi",
+"category": "Belajar"
+},
+{
+"id": "138",
+"name": "Kisah sahabat",
+"category": "Belajar"
+},
+{
+"id": "139",
+"name": "Kisah sahabiyah",
+"category": "Belajar"
+},
+{
+"id": "140",
+"name": "Kisah tabiin",
+"category": "Belajar"
+},
+{
+"id": "141",
+"name": "Peta sejarah Islam",
+"category": "Belajar"
+},
+{
+"id": "142",
+"name": "Glosarium istilah",
+"category": "Belajar"
+},
+{
+"id": "143",
+"name": "Arbain Nawawi",
+"category": "Belajar"
+},
+{
+"id": "144",
+"name": "Hadits per tema",
+"category": "Belajar"
+},
+{
+"id": "145",
+"name": "Hadits harian",
+"category": "Belajar"
+},
+{
+"id": "146",
+"name": "Dasar tajwid",
+"category": "Belajar"
+},
+{
+"id": "147",
+"name": "Contoh tajwid",
+"category": "Belajar"
+},
+{
+"id": "148",
+"name": "Makharijul huruf",
+"category": "Belajar"
+},
+{
+"id": "149",
+"name": "Kuis harian",
+"category": "Belajar"
+},
+{
+"id": "150",
+"name": "Skor kuis",
+"category": "Belajar"
+},
+{
+"id": "151",
+"name": "Artikel fiqih",
+"category": "Belajar"
+},
+{
+"id": "152",
+"name": "Jadwal kajian",
+"category": "Belajar"
+},
+{
+"id": "153",
+"name": "Catatan majelis",
+"category": "Belajar"
+},
+{
+"id": "154",
+"name": "Rukun Islam",
+"category": "Belajar"
+},
+{
+"id": "155",
+"name": "Rukun Iman",
+"category": "Belajar"
+},
+{
+"id": "156",
+"name": "Belajar huruf hijaiyah",
+"category": "Belajar"
+},
+{
+"id": "157",
+"name": "Adab harian",
+"category": "Belajar"
+},
+{
+"id": "158",
+"name": "Sejarah kalender Hijriah",
+"category": "Belajar"
+},
+{
+"id": "159",
+"name": "Bulan-bulan haram",
+"category": "Belajar"
+},
+{
+"id": "160",
+"name": "Habit ibadah harian",
+"category": "Kebiasaan",
+"tab": 11
+},
+{
+"id": "161",
+"name": "Target sedekah",
+"category": "Kebiasaan"
+},
+{
+"id": "162",
+"name": "Catatan sedekah",
+"category": "Kebiasaan",
+"tab": 11
+},
+{
+"id": "163",
+"name": "Jurnal syukur",
+"category": "Kebiasaan",
+"tab": 12
+},
+{
+"id": "164",
+"name": "Grafik bulanan",
+"category": "Kebiasaan",
+"tab": 11
+},
+{
+"id": "165",
+"name": "Streak ibadah",
+"category": "Kebiasaan",
+"tab": 11
+},
+{
+"id": "166",
+"name": "Mode Ramadan",
+"category": "Kebiasaan"
+},
+{
+"id": "167",
+"name": "Planner sahur",
+"category": "Kebiasaan"
+},
+{
+"id": "168",
+"name": "Planner buka",
+"category": "Kebiasaan"
+},
+{
+"id": "169",
+"name": "Target tilawah",
+"category": "Kebiasaan"
+},
+{
+"id": "170",
+"name": "Catatan tarawih",
+"category": "Kebiasaan"
+},
+{
+"id": "171",
+"name": "Kartu kutipan",
+"category": "Kebiasaan"
+},
+{
+"id": "172",
+"name": "Bagikan kutipan",
+"category": "Kebiasaan"
+},
+{
+"id": "173",
+"name": "Timer tahajud",
+"category": "Kebiasaan"
+},
+{
+"id": "174",
+"name": "Timer muhasabah",
+"category": "Kebiasaan"
+},
+{
+"id": "175",
+"name": "Sepertiga malam",
+"category": "Kebiasaan",
+"tab": 2
+},
+{
+"id": "176",
+"name": "Masjid terdekat",
+"category": "Kebiasaan",
+"tab": 15
+},
+{
+"id": "177",
+"name": "Kontak darurat",
+"category": "Kebiasaan"
+},
+{
+"id": "178",
+"name": "Kontak ustadz",
+"category": "Kebiasaan"
+},
+{
+"id": "179",
+"name": "Target mingguan",
+"category": "Kebiasaan"
+},
+{
+"id": "180",
+"name": "Evaluasi diri",
+"category": "Kebiasaan"
+},
+{
+"id": "181",
+"name": "Pengingat sedekah Jumat",
+"category": "Kebiasaan"
+},
+{
+"id": "182",
+"name": "Al-Kahfi Jumat",
+"category": "Kebiasaan"
+},
+{
+"id": "183",
+"name": "Daftar niat baik",
+"category": "Kebiasaan"
+},
+{
+"id": "184",
+"name": "Ringkasan ibadah",
+"category": "Kebiasaan"
+},
+{
+"id": "185",
+"name": "Backup data",
+"category": "Sistem",
+"tab": 14
+},
+{
+"id": "186",
+"name": "Restore data",
+"category": "Sistem",
+"tab": 14
+},
+{
+"id": "187",
+"name": "Ekspor catatan",
+"category": "Sistem",
+"tab": 14
+},
+{
+"id": "188",
+"name": "Impor catatan",
+"category": "Sistem",
+"tab": 14
+},
+{
+"id": "189",
+"name": "Kunci PIN",
+"category": "Sistem",
+"tab": 14
+},
+{
+"id": "190",
+"name": "Kunci biometrik",
+"category": "Sistem"
+},
+{
+"id": "191",
+"name": "Cek Pembaruan",
+"category": "Sistem",
+"tab": 5
+},
+{
+"id": "192",
+"name": "Tema warna",
+"category": "Sistem",
+"tab": 5
+},
+{
+"id": "193",
+"name": "Mode gelap",
+"category": "Sistem",
+"tab": 5
+},
+{
+"id": "194",
+"name": "Atur navigasi bawah",
+"category": "Sistem"
+},
+{
+"id": "195",
+"name": "Kelola cache",
+"category": "Sistem",
+"tab": 5
+},
+{
+"id": "196",
+"name": "Notifikasi per kategori",
+"category": "Sistem"
+},
+{
+"id": "197",
+"name": "Pilihan bahasa",
+"category": "Sistem"
+},
+{
+"id": "198",
+"name": "Reset koreksi tanggal",
+"category": "Sistem",
+"tab": 5
+},
+{
+"id": "199",
+"name": "Log sinkronisasi",
+"category": "Sistem"
+}
+]
