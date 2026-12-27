@@ -2,14 +2,19 @@ package com.udyneos.kalenderhijriah.ui.screens
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -28,7 +33,65 @@ private val CATEGORY_ICONS = mapOf(
     "Kebiasaan" to AppIcons.Chart, "Sistem" to AppIcons.Settings,
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FeatureListCard(
+    name: String,
+    features: List<Feature>,
+    expanded: Boolean,
+    modifier: Modifier,
+    pinned: Set<String>,
+    onToggle: () -> Unit,
+    onFeature: (Feature) -> Unit,
+) {
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, Motion.micro(), label = "chevron")
+    NaturalCard(modifier.animateContentSize(Motion.main())) {
+        Row(
+            Modifier.fillMaxWidth().pressScale().clickable(onClick = onToggle),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            IconBadge(CATEGORY_ICONS[name] ?: AppIcons.Grid)
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.labelLarge)
+                Text(
+                    "${features.count { it.tab != null }} dari ${features.size} siap dipakai",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(AppIcons.Down, null, Modifier.size(16.dp).graphicsLayer { rotationZ = turn })
+        }
+        if (expanded) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                features.forEach { f -> FeatureChip(f, f.id in pinned) { onFeature(f) } }
+            }
+            Text(
+                "Tahan lama untuk menyematkan. Yang pudar belum tersedia.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun FeatureChip(feature: Feature, pinned: Boolean, onClick: () -> Unit) {
+    val actions = LocalFeatureActions.current
+    val color = if (pinned) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+    Text(
+        feature.name,
+        Modifier.pressScale().clip(MaterialTheme.shapes.small).background(color)
+            .combinedClickable(onLongClickLabel = "Sematkan", onLongClick = { actions(feature.id) }, onClick = onClick)
+            .alpha(if (feature.tab == null) 0.45f else 1f)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.labelMedium,
+    )
+}
+
+private val LocalFeatureActions = staticCompositionLocalOf<(String) -> Unit> { {} }
+
 @Composable
 fun FeaturesScreen(ui: UiState, viewModel: MainViewModel, open: (Int) -> Unit) {
     val context = LocalContext.current
@@ -39,78 +102,60 @@ fun FeaturesScreen(ui: UiState, viewModel: MainViewModel, open: (Int) -> Unit) {
             Feature(o.getString("id"), o.getString("name"), o.getString("category"), if (o.has("tab")) o.getInt("tab") else null)
         }
     }
-    var search by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
-    var expanded by rememberSaveable { mutableStateOf("") }
+    var expanded by rememberSaveable { mutableStateOf("Kalender") }
     val pinned = ui.settings.pinned
+    val words = query.trim()
+    val choose: (Feature) -> Unit = { f ->
+        val target = f.tab
+        if (target == null) {
+            android.widget.Toast.makeText(context, "${f.name} belum tersedia.", android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            open(target)
+        }
+    }
+    val togglePin: (String) -> Unit = { id ->
+        viewModel.change { s -> s.copy(pinned = if (id in s.pinned) s.pinned - id else s.pinned + id) }
+    }
 
-    @Composable
-    fun FeatureRow(f: Feature, modifier: Modifier) {
-        ListItem(
-            headlineContent = { Text(f.name) },
-            supportingContent = { Text(if (f.tab != null) f.category else "${f.category} · segera hadir") },
-            leadingContent = { Icon(CATEGORY_ICONS[f.category] ?: AppIcons.Grid, null) },
-            trailingContent = {
-                IconButton(
-                    { viewModel.change { s -> s.copy(pinned = if (f.id in s.pinned) s.pinned - f.id else s.pinned + f.id) } },
-                    Modifier.pressScale(),
-                ) {
-                    Icon(
-                        AppIcons.Pin,
-                        if (f.id in pinned) "Lepas pin" else "Pin",
-                        tint = if (f.id in pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+    CompositionLocalProvider(LocalFeatureActions provides togglePin) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item(key = "title") {
+                Column {
+                    Text("Katalog Fitur Islami", style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        "${all.size} fitur dalam ${CATEGORY_ICONS.size} kategori",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            },
-            modifier = modifier.pressScale().clickable(enabled = f.tab != null) {
-                search = false
-                f.tab?.let(open)
-            },
-        )
-    }
-
-    LazyColumn(Modifier.fillMaxSize()) {
-        item(key = "search") {
-            PressOutlinedButton({ search = true }, Modifier.fillMaxWidth().padding(16.dp)) {
-                Icon(AppIcons.Search, null)
-                Spacer(Modifier.width(8.dp))
-                Text("Cari di ${all.size} fitur")
             }
-        }
-        items(all.filter { it.id in pinned }, key = { "pin-${it.id}" }) { FeatureRow(it, Modifier.animateItem()) }
-        CATEGORY_ICONS.forEach { (name, icon) ->
-            val inside = all.filter { it.category == name }.sortedByDescending { it.tab != null }
-            item(key = name) {
-                val turn by animateFloatAsState(if (expanded == name) 90f else 0f, Motion.micro(), label = "chevron")
-                ListItem(
-                    headlineContent = { Text(name, style = MaterialTheme.typography.titleMedium) },
-                    supportingContent = { Text("${inside.count { it.tab != null }} dari ${inside.size} sudah bisa dipakai") },
-                    leadingContent = { Icon(icon, null) },
-                    trailingContent = { Icon(AppIcons.Next, null, Modifier.graphicsLayer { rotationZ = turn }) },
-                    modifier = Modifier.animateItem().animateContentSize(Motion.main()).pressScale()
-                        .clickable { expanded = if (expanded == name) "" else name },
-                )
-            }
-            if (expanded == name) items(inside, key = { it.id }) { FeatureRow(it, Modifier.animateItem()) }
-        }
-    }
-
-    if (search) {
-        ModalBottomSheet(onDismissRequest = { search = false }) {
-            val shown = all.filter { it.name.contains(query.trim(), ignoreCase = true) }
-            Column(Modifier.fillMaxHeight(0.9f)) {
-                OutlinedTextField(
-                    query, { query = it },
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                    placeholder = { Text("Ketik nama fitur") },
-                    leadingIcon = { Icon(AppIcons.Search, null) },
-                    singleLine = true,
-                )
-                LazyColumn(Modifier.animateContentSize(Motion.main())) {
-                    if (shown.isEmpty()) item { Text("Belum ketemu. Coba kata yang lebih pendek.", Modifier.padding(16.dp)) }
-                    items(shown, key = { it.id }) { FeatureRow(it, Modifier.animateItem()) }
+            item(key = "search") { SearchField(query, { query = it }, "Cari fitur, misalnya zakat atau kiblat") }
+            val favorites = all.filter { it.id in pinned }
+            if (words.isEmpty() && favorites.isNotEmpty()) {
+                item(key = "pinned") {
+                    FeatureListCard("Disematkan", favorites, true, Modifier.animateItem(), pinned, {}, choose)
                 }
             }
+            var found = false
+            CATEGORY_ICONS.keys.forEach { name ->
+                val inside = all.filter { it.category == name && (words.isEmpty() || it.name.contains(words, true)) }
+                    .sortedByDescending { it.tab != null }
+                if (inside.isNotEmpty()) {
+                    found = true
+                    item(key = name) {
+                        FeatureListCard(
+                            name, inside, words.isNotEmpty() || expanded == name, Modifier.animateItem(), pinned,
+                            { expanded = if (expanded == name) "" else name }, choose,
+                        )
+                    }
+                }
+            }
+            if (!found) item { Text("Belum ketemu. Coba kata yang lebih pendek.") }
         }
     }
 }

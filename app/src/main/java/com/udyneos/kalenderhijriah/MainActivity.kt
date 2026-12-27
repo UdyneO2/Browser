@@ -22,7 +22,6 @@ import com.udyneos.kalenderhijriah.ui.MainViewModel
 import com.udyneos.kalenderhijriah.ui.screens.MainScreen
 import com.udyneos.kalenderhijriah.ui.screens.OnboardingScreen
 import com.udyneos.kalenderhijriah.ui.theme.HijriTheme
-import com.udyneos.kalenderhijriah.ui.theme.Palette
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
@@ -68,13 +67,9 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(settings != null) {
                 if (settings != null && settings.pinHash.isEmpty()) locked = false
             }
-            HijriTheme(
-                mode = settings?.themeMode ?: "system",
-                palette = Palette.entries.firstOrNull { it.name == settings?.palette } ?: Palette.ZAMRUD,
-                dynamic = settings?.dynamicColor ?: false,
-            ) {
+            HijriTheme(mode = settings?.themeMode ?: "system") {
                 CompositionLocalProvider(LocalReduceMotion provides reduceMotion) {
-                Surface(Modifier.fillMaxSize()) {
+                Surface(Modifier.fillMaxSize(), color = androidx.compose.material3.MaterialTheme.colorScheme.background) {
                     if (ui != null) {
                         if (ui.settings.onboarded) MainScreen(ui, viewModel) else OnboardingScreen(ui, viewModel)
                         if (locked && ui.settings.pinHash.isNotEmpty()) {

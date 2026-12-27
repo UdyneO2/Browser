@@ -1,5 +1,6 @@
 package com.udyneos.kalenderhijriah.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -7,6 +8,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.udyneos.kalenderhijriah.App
@@ -14,6 +17,7 @@ import com.udyneos.kalenderhijriah.domain.*
 import com.udyneos.kalenderhijriah.ui.MainViewModel
 import com.udyneos.kalenderhijriah.ui.UiState
 import com.udyneos.kalenderhijriah.ui.icons.AppIcons
+import com.udyneos.kalenderhijriah.ui.theme.Sage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.time.Duration
@@ -69,16 +73,24 @@ fun PrayerScreen(ui: UiState, viewModel: MainViewModel, open: (Int) -> Unit) {
     val clock = DateTimeFormatter.ofPattern("HH:mm")
 
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Sholat di ${city.name}", style = MaterialTheme.typography.headlineMedium)
-
-        nextPrayer(tuned, now)?.let { (prayer, time) ->
-            val left = Duration.between(now.toInstant(), time.toInstant())
-            Section("Berikutnya: ${prayer.label}") {
-                Text(
-                    "%02d:%02d:%02d".format(left.toHours(), left.toMinutes() % 60, left.seconds % 60),
-                    style = MaterialTheme.typography.displayMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+        val upcoming = nextPrayer(tuned, now)
+        Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = Sage.HeroStart, contentColor = Color.White) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(AppIcons.Location, null, Modifier.size(16.dp))
+                    Text(city.name, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                    Text(s.method, style = MaterialTheme.typography.labelSmall)
+                }
+                if (upcoming == null) {
+                    Text("Menunggu jadwal", style = MaterialTheme.typography.titleMedium)
+                } else {
+                    val left = Duration.between(now.toInstant(), upcoming.second.toInstant())
+                    Text("Menuju waktu ${upcoming.first.label}", style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "%02d:%02d:%02d".format(left.toHours(), left.toMinutes() % 60, left.seconds % 60),
+                        style = MaterialTheme.typography.displayMedium,
+                    )
+                }
             }
         }
 
@@ -91,20 +103,27 @@ fun PrayerScreen(ui: UiState, viewModel: MainViewModel, open: (Int) -> Unit) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         } else {
-            Section("Hari ini") {
+            Section("Jadwal sholat hari ini") {
                 Prayer.entries.forEach { p ->
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(p.label, Modifier.weight(1f))
+                    val active = upcoming?.first == p && upcoming.second.toLocalDate() == today
+                    val accent = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                    Row(
+                        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
+                            .background(if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background)
+                            .heightIn(min = 48.dp).padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(p.label, Modifier.weight(1f), color = accent, style = MaterialTheme.typography.labelLarge)
                         if (editing && p != Prayer.DHUHA) {
                             IconButton({ viewModel.change { it.copy(tune = encodeTune(tune + (p to (tune[p] ?: 0) - 1))) } }) {
                                 Icon(AppIcons.Minus, "Kurangi satu menit")
                             }
-                            Text("${tune[p] ?: 0}")
+                            Text("${tune[p] ?: 0}", color = accent)
                             IconButton({ viewModel.change { it.copy(tune = encodeTune(tune + (p to (tune[p] ?: 0) + 1))) } }) {
                                 Icon(AppIcons.Plus, "Tambah satu menit")
                             }
                         }
-                        Text(day.times.getValue(p).format(clock), style = MaterialTheme.typography.titleMedium)
+                        Text(day.times.getValue(p).format(clock), color = accent, style = MaterialTheme.typography.titleSmall)
                         if (p.fardhu && !editing) {
                             val key = "$today:${p.name}"
                             Checkbox(key in s.prayed, { done ->
@@ -116,6 +135,8 @@ fun PrayerScreen(ui: UiState, viewModel: MainViewModel, open: (Int) -> Unit) {
                 PressTextButton({ editing = !editing }) { Text(if (editing) "Selesai" else "Koreksi menit") }
             }
         }
+
+        QiblaCard(ui)
 
         if (day != null) {
             tuned.getOrNull(1)?.let { next ->
@@ -135,11 +156,6 @@ fun PrayerScreen(ui: UiState, viewModel: MainViewModel, open: (Int) -> Unit) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CITIES.forEach { c -> PressChip(s.city == c.name, { viewModel.change { it.copy(city = c.name) } }, { Text(c.name) }) }
             }
-        }
-        PressButton({ open(Route.QIBLA) }, Modifier.fillMaxWidth()) {
-            Icon(AppIcons.Kiblat, null)
-            Spacer(Modifier.width(8.dp))
-            Text("Buka kompas kiblat")
         }
     }
 }

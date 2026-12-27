@@ -33,13 +33,13 @@
 "id": "005",
 "name": "Tanggal internet dan lokal",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "006",
 "name": "Fase bulan",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "007",
@@ -50,37 +50,37 @@
 "id": "008",
 "name": "Daftar hari besar",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "009",
 "name": "Hitung mundur Ramadan",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "010",
 "name": "Hitung mundur Idul Fitri",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "011",
 "name": "Hitung mundur Idul Adha",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "012",
 "name": "Puasa Senin Kamis",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "013",
 "name": "Ayyamul Bidh",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "014",
@@ -91,19 +91,19 @@
 "id": "015",
 "name": "Puasa Arafah",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "016",
 "name": "Puasa Asyura",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "017",
 "name": "Puasa Syawal",
 "category": "Kalender",
-"tab": 0
+"tab": 1
 },
 {
 "id": "018",

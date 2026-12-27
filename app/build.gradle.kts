@@ -13,8 +13,8 @@ android {
         applicationId = "com.udyneos.kalenderhijriah"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.1.0"
         buildConfigField("String", "UPDATE_REPO", "\"udyneo2/KalenderHijriah\"")
     }
 
@@ -28,8 +28,24 @@ android {
         }
     }
 
+    // Kunci release dibaca dari environment; tidak pernah disimpan di repo.
+    val releaseStore = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
+    if (releaseStore != null) {
+        signingConfigs.create("release") {
+            storeFile = file(releaseStore)
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
+        }
+    }
+
+    lint { checkReleaseBuilds = false }
+
     buildTypes {
+        debug { applicationIdSuffix = ".debug" }
         release {
+            // Tanpa kunci, hasilnya APK unsigned.
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

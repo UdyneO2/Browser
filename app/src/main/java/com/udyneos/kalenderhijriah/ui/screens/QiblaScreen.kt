@@ -6,27 +6,32 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.udyneos.kalenderhijriah.domain.cityNamed
 import com.udyneos.kalenderhijriah.domain.qiblaBearing
 import com.udyneos.kalenderhijriah.ui.UiState
+import com.udyneos.kalenderhijriah.ui.icons.AppIcons
+import com.udyneos.kalenderhijriah.ui.theme.Motion
 import kotlin.math.roundToInt
 
 /** Asumsi HP dipegang datar dalam posisi potret. */
 @Composable
-fun QiblaScreen(ui: UiState) {
+fun QiblaCard(ui: UiState) {
     val context = LocalContext.current
     val city = cityNamed(ui.settings.city)
     val manager = remember { context.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
@@ -57,28 +62,44 @@ fun QiblaScreen(ui: UiState) {
     }
 
     val qibla = qiblaBearing(city.latitude, city.longitude).toFloat()
+    val needle = remember { Animatable(0f) }
+    // Ambil putaran terpendek supaya jarum tidak berputar balik di 359° ke 0°.
+    val target = qibla - (azimuth ?: 0f)
+    LaunchedEffect(target) {
+        val delta = ((target - needle.value) % 360f + 540f) % 360f - 180f
+        needle.animateTo(needle.value + delta, Motion.main())
+    }
     val primary = MaterialTheme.colorScheme.primary
-    val ring = MaterialTheme.colorScheme.outlineVariant
+    val ring = MaterialTheme.colorScheme.outline
 
-    Column(Modifier.fillMaxSize().padding(24.dp), Arrangement.spacedBy(16.dp), Alignment.CenterHorizontally) {
-        Text("Arah kiblat", style = MaterialTheme.typography.headlineMedium)
-        Text("${qibla.roundToInt()}° dari utara, dihitung dari ${city.name}")
-        Canvas(Modifier.fillMaxWidth().aspectRatio(1f)) {
-            val r = size.minDimension / 2 - 8.dp.toPx()
-            drawCircle(ring, r, style = Stroke(4.dp.toPx()))
-            drawLine(ring, Offset(center.x, center.y - r), Offset(center.x, center.y - r + 24.dp.toPx()), 8.dp.toPx())
-            rotate(qibla - (azimuth ?: 0f)) {
-                drawLine(primary, center, Offset(center.x, center.y - r * 0.8f), 10.dp.toPx(), StrokeCap.Round)
-                drawCircle(primary, 16.dp.toPx(), Offset(center.x, center.y - r * 0.8f))
+    Section("Arah Kiblat") {
+        Text("${qibla.roundToInt()}° dari utara, dihitung dari ${city.name}", style = MaterialTheme.typography.labelLarge, color = primary)
+        Box(Modifier.fillMaxWidth(), Alignment.Center) {
+            Box(Modifier.size(176.dp), Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val r = size.minDimension / 2 - 4.dp.toPx()
+                    drawCircle(ring, r, style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 8.dp.toPx()))))
+                }
+                Icon(
+                    AppIcons.Kiblat, "Arah kiblat",
+                    Modifier.size(80.dp).graphicsLayer { rotationZ = needle.value },
+                    tint = primary,
+                )
             }
         }
         Text(
             when {
-                sensor == null -> "HP ini tidak punya sensor kompas. Arahkan manual memakai derajat di atas; garis atas lingkaran dianggap utara."
-                accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW ->
-                    "Akurasi rendah. Gerakkan HP membentuk angka 8 beberapa kali."
-                else -> "Letakkan HP mendatar, jauh dari benda logam. Putar badan sampai jarum menunjuk ke atas."
+                sensor == null -> "HP ini tidak punya sensor kompas. Pakai derajat di atas; bagian atas lingkaran dianggap utara."
+                accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW -> "Akurasi rendah. Gerakkan HP membentuk angka 8 untuk kalibrasi."
+                else -> "Letakkan HP mendatar, jauh dari logam. Putar badan sampai panah menunjuk ke atas."
             },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+@Composable
+fun QiblaScreen(ui: UiState) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) { QiblaCard(ui) }
 }

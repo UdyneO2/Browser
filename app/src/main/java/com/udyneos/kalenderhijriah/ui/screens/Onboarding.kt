@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.*
@@ -82,15 +83,16 @@ fun OnboardingScreen(ui: UiState, viewModel: MainViewModel) {
     BackHandler(step > 0) { goTo(step - 1) }
 
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Langkah ${step + 1} dari 4", style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             repeat(4) { i ->
-                val width by animateDpAsState(if (i == step) 48.dp else 16.dp, Motion.main(), label = "dot")
+                val width by animateDpAsState(if (i == step) 32.dp else 16.dp, Motion.main(), label = "dot")
                 Box(
                     Modifier.width(width).height(8.dp).clip(CircleShape)
-                        .background(if (i <= step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+                        .background(if (i <= step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest),
                 )
             }
+            Spacer(Modifier.weight(1f))
+            Text("${step + 1} / 4", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
 
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
@@ -104,19 +106,16 @@ fun OnboardingScreen(ui: UiState, viewModel: MainViewModel) {
                 when (page) {
                     0 -> {
                         Staggered(0, pager.currentPage == page) {
-                            Icon(AppIcons.Crescent, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
+                            Box(
+                                Modifier.size(80.dp).clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.primary),
+                                Alignment.Center,
+                            ) { Icon(AppIcons.Crescent, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onPrimary) }
                         }
                         Staggered(1, pager.currentPage == page) {
-                            Text("Assalamualaikum", style = MaterialTheme.typography.displayMedium)
+                            Text("Selamat Datang di Kalender Hijriah", style = MaterialTheme.typography.displaySmall)
                         }
                         Staggered(2, pager.currentPage == page) {
-                            Text("Di sini kamu bisa melihat tanggal Hijriah, menyesuaikannya dengan hasil rukyat di daerahmu, dan bersiap sebelum hari besar datang.")
-                        }
-                        Staggered(3, pager.currentPage == page) {
-                            Text("Pilih warna yang kamu suka", style = MaterialTheme.typography.titleMedium)
-                        }
-                        Staggered(4, pager.currentPage == page) {
-                            PalettePicker(s.palette) { name -> viewModel.change { it.copy(palette = name, dynamicColor = false) } }
+                            Text("Pantau tanggal Hijriah, jadwal sholat, arah kiblat, dan ibadah harian dari satu tempat.")
                         }
                     }
                     1 -> {
@@ -209,7 +208,7 @@ fun OnboardingScreen(ui: UiState, viewModel: MainViewModel) {
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            if (step > 0) PressTextButton({ goTo(step - 1) }) { Text("← Kembali") } else Spacer(Modifier.width(8.dp))
+            if (step > 0) PressTextButton({ goTo(step - 1) }) { Text("← Kembali", maxLines = 1) } else Spacer(Modifier.width(8.dp))
             PressButton({ if (step < 3) goTo(step + 1) else viewModel.change { it.copy(onboarded = true) } }) {
                 Text(if (step < 3) "Lanjut" else "Mulai Gunakan")
                 if (step < 3) {

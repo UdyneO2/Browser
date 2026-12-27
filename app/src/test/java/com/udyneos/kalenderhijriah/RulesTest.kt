@@ -6,6 +6,8 @@ import com.udyneos.kalenderhijriah.domain.Rules
 import com.udyneos.kalenderhijriah.domain.qiblaBearing
 import com.udyneos.kalenderhijriah.domain.Zakat
 import com.udyneos.kalenderhijriah.domain.streak
+import com.udyneos.kalenderhijriah.domain.monthDays
+import com.udyneos.kalenderhijriah.domain.shiftMonth
 import com.udyneos.kalenderhijriah.domain.toGregorian
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -56,5 +58,14 @@ class RulesTest {
 
     @Test fun streakCountsFromYesterday() {
         assertEquals(2, streak(setOf("2026-12-31:a", "2026-12-30:b", "2026-12-28:a"), day))
+    }
+
+    @Test fun hijriMonthHasWholeDays() {
+        val calc = HijriCalculator(emptyMap())
+        val today = calc.reference(day)
+        val days = calc.monthDays(today.year, today.month, 0)
+        assertTrue(days.size in 29..30)
+        assertEquals(1, calc.reference(days.first()).day)
+        assertEquals(1448 to 1, shiftMonth(1447, 12, 1))
     }
 }

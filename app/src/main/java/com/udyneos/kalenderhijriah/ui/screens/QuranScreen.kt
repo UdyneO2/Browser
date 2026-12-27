@@ -3,7 +3,7 @@ package com.udyneos.kalenderhijriah.ui.screens
 import android.content.Intent
 import android.media.MediaPlayer
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -14,6 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -99,20 +101,19 @@ fun QuranScreen(ui: UiState, viewModel: MainViewModel) {
     val jump = position(query.trim())?.takeIf { (s, a) -> surahs.any { it.number == s && a in 1..it.ayahCount } }
     val shown = surahs.filter { it.name.contains(query.trim(), true) || it.number.toString() == query.trim() }
 
-    LazyColumn(Modifier.fillMaxSize()) {
-        item {
-            OutlinedTextField(
-                query, { query = it },
-                Modifier.fillMaxWidth().padding(16.dp),
-                placeholder = { Text("Nama surah atau 2:255") },
-                leadingIcon = { Icon(AppIcons.Search, null) },
-                singleLine = true,
-            )
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(key = "tasbih") { TasbihCard(ui, viewModel) }
+        item(key = "search") {
+            SearchField(query, { query = it }, "Nama surah atau 2:255")
         }
         if (surahs.isEmpty()) {
             item {
                 if (failed) {
-                    Column(Modifier.padding(16.dp)) {
+                    Column {
                         Text("Daftar surah belum bisa diambil. Butuh internet untuk pertama kali.")
                         PressButton({ retry++ }) { Text("Coba lagi") }
                     }
@@ -121,26 +122,34 @@ fun QuranScreen(ui: UiState, viewModel: MainViewModel) {
                 }
             }
         }
-        jump?.let { (s, a) -> item { ListItem({ Text("Buka surah $s ayat $a") }, Modifier.clickable { go(s, a) }) } }
+        jump?.let { (s, a) -> item { NaturalCard(onClick = { go(s, a) }) { Text("Buka surah $s ayat $a") } } }
         if (query.isBlank()) {
             position(ui.settings.lastRead)?.let { (s, a) ->
-                item { ListItem({ Text("Lanjutkan: surah $s ayat $a") }, Modifier.clickable { go(s, a) }) }
+                item {
+                    NaturalCard(onClick = { go(s, a) }) {
+                        Text("Lanjutkan membaca", style = MaterialTheme.typography.titleSmall)
+                        Text("${surahs.firstOrNull { it.number == s }?.name ?: "Surah $s"} ayat $a", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
             }
             items(ui.settings.bookmarks.mapNotNull(::position).sortedWith(compareBy({ it.first }, { it.second }))) { (s, a) ->
-                ListItem(
-                    { Text("Bookmark: surah $s ayat $a") },
-                    Modifier.clickable { go(s, a) },
-                    leadingContent = { Icon(AppIcons.Pin, null) },
-                )
+                NaturalCard(onClick = { go(s, a) }) { Text("Tersimpan: surah $s ayat $a") }
             }
         }
         items(shown, key = { it.number }) { surah ->
-            ListItem(
-                headlineContent = { Text("${surah.number}. ${surah.name}") },
-                supportingContent = { Text("${surah.ayahCount} ayat") },
-                trailingContent = { Text(surah.arabic, style = MaterialTheme.typography.titleLarge) },
-                modifier = Modifier.clickable { go(surah.number, 1) },
-            )
+            NaturalCard(Modifier.animateItem(), onClick = { go(surah.number, 1) }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(
+                        Modifier.size(32.dp).clip(MaterialTheme.shapes.small).background(MaterialTheme.colorScheme.primaryContainer),
+                        Alignment.Center,
+                    ) { Text("${surah.number}", style = MaterialTheme.typography.labelMedium) }
+                    Column(Modifier.weight(1f)) {
+                        Text(surah.name, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${surah.ayahCount} ayat", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Text(surah.arabic, style = MaterialTheme.typography.titleMedium)
+                }
+            }
         }
     }
 }
